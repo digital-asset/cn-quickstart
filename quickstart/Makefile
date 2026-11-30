@@ -236,9 +236,11 @@ vite-dev:
 	@echo "Starting Vite frontend development server..."
 	cd frontend && npm run dev
 
+# Services dropped from the Compose files, such as an older Observability
+# stack, keep running unless down removes orphans.
 .PHONY: stop
 stop: docker-available ## Stop the application
-	$(call docker-compose, $(RESOURCE_CONSTRAINT_CONFIG) down)
+	$(call docker-compose, $(RESOURCE_CONSTRAINT_CONFIG) down --remove-orphans)
 
 .PHONY: stop-application
 stop-application: docker-available ## Stop the application containers
@@ -380,9 +382,10 @@ clean-shell: docker-available ## Stop and remove the Daml Shell container
 clean: ## Clean the build artifacts
 	./gradlew clean
 
+# Same orphan removal as `stop`: containers for removed services go too.
 .PHONY: clean-docker
 clean-docker: clean-shell clean-canton-console ## Stop and remove application Docker containers and volumes
-	$(call docker-compose, $(RESOURCE_CONSTRAINT_CONFIG) down -v)
+	$(call docker-compose, $(RESOURCE_CONSTRAINT_CONFIG) down -v --remove-orphans)
 
 .PHONY: clean-application
 clean-application: docker-available ## Stop and remove the application containers and volumes
