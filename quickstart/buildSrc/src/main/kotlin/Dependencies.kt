@@ -21,8 +21,9 @@ object Deps {
 
     object transcode {
         /**
-         * Newest 3.7 release that publishes the Java codegen plugin.
-         * 3.7.3 publishes the ledger API proto and the codecs, and not this plugin.
+         * Newest 3.7 release that publishes the Java codegen plugin and its runtime.
+         * 3.7.3 and 3.7.4 publish the codecs, but neither the plugin nor the runtime.
+         * Independent of the SDK version and of DAML_RUNTIME_VERSION.
          */
         val version get() = "3.7.2"
 

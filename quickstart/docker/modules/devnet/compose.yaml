@@ -126,7 +126,7 @@ services:
       - devnet
 
   pqs-app-provider:
-    image: ${PQS_IMAGE:-europe-docker.pkg.dev/da-images/public/docker/participant-query-store}:${PQS_VERSION:-3.7.0}
+    image: ${PQS_IMAGE:-europe-docker.pkg.dev/da-images/public/docker/participant-query-store}:${PQS_VERSION:-3.7.2}
     container_name: pqs-app-provider
     environment:
       # Connect directly to splice-node's participant gRPC API (bypassing nginx)

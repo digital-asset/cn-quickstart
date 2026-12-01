@@ -1,2 +1,2 @@
 #REPO,COMMIT_SHA,SOURCE_PATH,DEST_PATH
-git@github.com:canton-network/splice.git,e214318836feb7cee420dee33e85c7a6abbc7c04,cluster/compose/localnet,docker/modules
+git@github.com:canton-network/splice.git,e79cf960396662a6947acbdcd2efcc8cfa20193c,cluster/compose/localnet,docker/modules
