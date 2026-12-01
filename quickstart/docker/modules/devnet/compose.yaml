@@ -37,7 +37,8 @@ services:
       POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak}
       POSTGRES_DB: ${KEYCLOAK_DB_NAME:-keycloakdb}
     ports:
-      - "${KEYCLOAK_DB_PORT:-5433}:5432"
+      # Published on 127.0.0.1 unless HOST_BIND_IP is set.
+      - "${HOST_BIND_IP:-127.0.0.1}:${KEYCLOAK_DB_PORT:-5433}:5432"
     healthcheck:
       test: "pg_isready -U ${KEYCLOAK_DB_USER:-keycloak} -d ${KEYCLOAK_DB_NAME:-keycloakdb}"
       interval: 10s
@@ -87,7 +88,8 @@ services:
     volumes:
       - ./conf/nginx/nginx-keycloak.conf:/etc/nginx/nginx.conf
     ports:
-      - "8082:8082"
+      # Published on 127.0.0.1 unless HOST_BIND_IP is set.
+      - "${HOST_BIND_IP:-127.0.0.1}:8082:8082"
     depends_on:
       keycloak:
         condition: service_healthy
@@ -112,7 +114,8 @@ services:
       POSTGRES_PASSWORD: ${PQS_DB_PASSWORD:-supersafe}
       POSTGRES_DB: ${PQS_DB_NAME:-pqs-app-provider}
     ports:
-      - "${PQS_DB_PORT:-5434}:5432"
+      # Published on 127.0.0.1 unless HOST_BIND_IP is set.
+      - "${HOST_BIND_IP:-127.0.0.1}:${PQS_DB_PORT:-5434}:5432"
     healthcheck:
       test: "pg_isready -U ${PQS_DB_USER:-cnadmin} -d ${PQS_DB_NAME:-pqs-app-provider}"
       interval: 10s
@@ -253,7 +256,8 @@ services:
       - splice-validator
     command: /app/start.sh
     ports:
-      - "${BACKEND_PORT:-8089}:${BACKEND_PORT:-8089}"
+      # Published on 127.0.0.1 unless HOST_BIND_IP is set.
+      - "${HOST_BIND_IP:-127.0.0.1}:${BACKEND_PORT:-8089}:${BACKEND_PORT:-8089}"
     depends_on:
       pqs-app-provider:
         condition: service_started
@@ -277,7 +281,8 @@ services:
     environment:
       - BACKEND_PORT=${BACKEND_PORT:-8089}
     ports:
-      - "80:80"
+      # Published on 127.0.0.1 unless HOST_BIND_IP is set.
+      - "${HOST_BIND_IP:-127.0.0.1}:80:80"
     depends_on:
       backend-service:
         condition: service_started

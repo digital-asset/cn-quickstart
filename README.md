@@ -285,7 +285,7 @@ The `AppUser` organization is registered on the Quickstart startup by calling th
 
 # Port mappings
 
-LocalNet, the backend, Keycloak, and the JVM debug port bind to `127.0.0.1`. Set `HOST_BIND_IP` to choose another address, for example `HOST_BIND_IP=0.0.0.0`. That publishes those ports on all interfaces, including the participant Admin APIs, which LocalNet leaves unauthenticated.
+Every published port binds to `127.0.0.1`: LocalNet, the backend, Keycloak, the JVM debug port, observability (Grafana and the log collector), and the DevNet module. Set `HOST_BIND_IP` to choose another address, for example `HOST_BIND_IP=0.0.0.0`. That publishes those ports on all interfaces, including the participant Admin APIs, which LocalNet leaves unauthenticated, and Grafana, which gives anonymous visitors the Admin role.
 
 ## Web UIs
 
