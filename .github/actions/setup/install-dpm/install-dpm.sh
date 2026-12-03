@@ -2,97 +2,43 @@
 # Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 # SPDX-License-Identifier: 0BSD
 
-# Installs dpm 3.6.3 under RUNNER_TEMP and exports DPM_HOME, DPM_SDK_VERSION
-# and PATH for the rest of the job.
+# Installs dpm 3.7.3 under RUNNER_TEMP with the standard installer
+# (https://get.digitalasset.com/install/install.sh) and exports DPM_HOME,
+# DPM_SDK_VERSION and PATH for the rest of the job.
 #
-# The tarball is the one nix/dpm.nix fetches. expected_dpm_sha256 is the
-# x86_64-linux hash in that file (sha256:0m1a3y2cc6z35aj1x3i5w0i1vlqcy5iywmk93lf2hkkvrq3g596d)
-# converted to hex. Keep the two in lockstep when bumping the version.
-#
-# 3.6.3's sdk-manifest.yaml names components codegen and canton-open-source.
-# nix/dpm.nix still selects codegen-js, codegen-java and canton-enterprise,
-# which this manifest does not contain. The trim below keeps the components
-# the quickstart build actually runs: damlc, daml-script, codegen and
-# upgrade-check. Canton comes from the published Docker images, so the
-# open-source Canton component is left out.
-#
-# After bootstrap, script-service.jar is linked into damlc's resources
-# directory. Component directories use the component version (damlc and
-# daml-script are 3.6.2 inside the 3.6.3 SDK). damlc-dist-dpm/lib/resources
-# is a symlink to damlc-dist-dpm/resources, which is where damlc looks.
+# The installer does not verify what it downloads. TEMPDIR makes it keep the
+# SDK tarball, and this script checks its SHA-256 before exporting anything.
+# A mismatch fails the job before any later step can use the install.
+# The install does not outlive the job.
 
 set -euo pipefail
 
-version='3.6.3'
-yq_version='v4.47.1'
+# SDK release this job installs. The Daml packages pin the same sdk-version.
+version='3.7.3'
+
+# Where bootstrap installs the SDK. On a runner, RUNNER_TEMP is emptied when the job ends.
 dest="${RUNNER_TEMP}/dpm"
-yq="${RUNNER_TEMP}/yq"
 
-expected_dpm_sha256='cda4f206ce7b4e281c1d6956ee63f10cd31d22e0258e1ea42ae31bc6841f2a54'
-# Published checksum for mikefarah/yq v4.47.1, linux amd64.
-expected_yq_sha256='0fb28c6680193c41b364193d0c0fc4a03177aecde51cfc04d506b1517158c2fb'
+# SHA-256 of dpm-${version}-linux-amd64.tar.gz.
+# IMPORTANT: Keep it in lockstep with nix/dpm.nix's x86_64-linux hash.
+# Bump both together when changing 'version'.
+expected_dpm_sha256='73bd3d5e1ad656a2cd89b7c4e122495fd68acd5b84db4a91c5aefb9a2ddeb2e2'
 
-mkdir -p "${dest}"
-curl -fsSL -o "${dest}/dpm.tar.gz" \
-  "https://get.digitalasset.com/install/dpm-sdk/dpm-${version}-linux-amd64.tar.gz"
-echo "${expected_dpm_sha256}  ${dest}/dpm.tar.gz" | sha256sum -c -
-tar --strip-components=1 -C "${dest}" -xzf "${dest}/dpm.tar.gz"
-rm "${dest}/dpm.tar.gz"
+# Scratch directory for the installer, its download and the extracted SDK. Removed at the end.
+work="$(mktemp -d "${RUNNER_TEMP}/dpm-install.XXXXXX")"
 
-curl -fsSL -o "${yq}" \
-  "https://github.com/mikefarah/yq/releases/download/${yq_version}/yq_linux_amd64"
-echo "${expected_yq_sha256}  ${yq}" | sha256sum -c -
-chmod +x "${yq}"
+# Installer script, saved first so a truncated download is never run.
+installer="${work}/install.sh"
 
-required_components=(damlc daml-script codegen upgrade-check)
-for key in "${required_components[@]}"; do
-  if ! "${yq}" -e ".spec.components | has(\"${key}\")" "${dest}/sdk-manifest.yaml" >/dev/null; then
-    echo "sdk-manifest.yaml for dpm ${version} is missing component ${key}." >&2
-    exit 1
-  fi
-done
+# Directory the installer downloads and extracts into. It keeps the tarball because TEMPDIR is set.
+installer_tmp="${work}/installer"
 
-"${yq}" --inplace \
-  '.spec.components |= with_entries(
-    select(   .key == "damlc"
-           or .key == "daml-script"
-           or .key == "codegen"
-           or .key == "upgrade-check"
-           )
-          )' \
-  "${dest}/sdk-manifest.yaml"
+curl -fsSL -o "${installer}" https://get.digitalasset.com/install/install.sh
+TEMPDIR="${installer_tmp}" DPM_HOME="${dest}" TERM="${TERM:-dumb}" sh "${installer}" "${version}"
 
-DPM_HOME="${dest}" "${dest}/bin/dpm" bootstrap "${dest}"
+echo "${expected_dpm_sha256}  ${installer_tmp}/dpm-${version}-linux-amd64.tar.gz" | sha256sum -c -
 
-# The bundled registry is only needed for bootstrap.
-rm -rf "${dest}/oci-registry" "${dest}/cache/oci-layout"
-
-shopt -s nullglob
-jars=("${dest}/cache/components/daml-script/"*/script-service.jar)
-if [ "${#jars[@]}" -eq 0 ] || [ ! -f "${jars[0]}" ]; then
-  echo "script-service.jar not found under daml-script components" >&2
-  exit 1
-fi
-script_jar="${jars[0]}"
-
-linked=0
-for damlc_dir in "${dest}/cache/components/damlc/"*/damlc-dist-dpm; do
-  if [ ! -d "${damlc_dir}" ]; then
-    continue
-  fi
-  # lib/resources symlinks to ../resources on the 3.6.3 SDK.
-  mkdir -p "${damlc_dir}/lib/resources"
-  ln -sfn "${script_jar}" "${damlc_dir}/lib/resources/script-service.jar"
-  if [ ! -f "${damlc_dir}/lib/resources/script-service.jar" ]; then
-    echo "failed to link script-service.jar into ${damlc_dir}/lib/resources" >&2
-    exit 1
-  fi
-  linked=1
-done
-if [ "${linked}" -ne 1 ]; then
-  echo "damlc resources directory not found; cannot link script-service.jar" >&2
-  exit 1
-fi
+rm -rf "${work}"
 
 echo "${dest}/bin" >> "${GITHUB_PATH}"
 {
