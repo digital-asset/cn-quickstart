@@ -1,8 +1,8 @@
-import type {APIRequestContext} from 'playwright-core'
-import {request} from 'playwright-core'
+import {type APIRequestContext, request} from '@playwright/test'
 
 export class Keycloak {
-  private kcRequest: APIRequestContext
+  /** Keycloak HTTP client. Call `init` before any other method. */
+  private kcRequest!: APIRequestContext
 
   public async init(): Promise<void> {
     this.kcRequest = await request.newContext({

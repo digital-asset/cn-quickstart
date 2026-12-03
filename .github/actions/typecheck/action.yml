@@ -1,0 +1,13 @@
+# Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
+# SPDX-License-Identifier: 0BSD
+
+name: Typecheck
+description: >-
+  Type-checks every package in the pnpm workspace.
+
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup/pnpm
+    - shell: bash
+      run: pnpm run typecheck

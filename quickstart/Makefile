@@ -155,7 +155,7 @@ endif
 
 .PHONY: build-frontend
 build-frontend: ## Build the frontend application
-	cd frontend && npm install && npm run build
+	cd frontend && pnpm install && pnpm run build
 
 .PHONY: build-backend
 build-backend: ## Build the backend service
@@ -255,7 +255,7 @@ start-vite-dev: ## Start the frontend application in development mode
 .PHONY: vite-dev
 vite-dev:
 	@echo "Starting Vite frontend development server..."
-	cd frontend && npm run dev
+	cd frontend && pnpm run dev
 
 .PHONY: stop
 stop: docker-available ## Stop the application and observability services
@@ -367,13 +367,13 @@ integration-test: docker-available ## Run integration tests
 		exit 1; \
 	fi
 	@cd integration-test && \
-	npm install && \
-	npx playwright test
+	pnpm install && \
+	pnpm exec playwright test
 
 .PHONY: show-integration-test-report
 show-integration-test-report: ## Show the integration test report
 	@cd integration-test && \
-	npx playwright show-report --port=9323 --host=0.0.0.0
+	pnpm exec playwright show-report --port=9323 --host=0.0.0.0
 
 # Console
 .PHONY: canton-console
@@ -453,8 +453,7 @@ ci-create-env-local:
 .PHONY: ci-install-playwright
 ci-install-playwright:
 	cd integration-test \
-		&& npm ci \
-		&& npx playwright install chromium --with-deps
+		&& pnpm exec playwright install chromium --with-deps
 
 endif
 

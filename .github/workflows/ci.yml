@@ -47,6 +47,7 @@ jobs:
       daml: ${{ steps.resolve.outputs.daml }}
       docs: ${{ steps.resolve.outputs.docs }}
       frontend: ${{ steps.resolve.outputs.frontend }}
+      typecheck: ${{ steps.resolve.outputs.typecheck }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -72,28 +73,42 @@ jobs:
               - 'sdk/**'
               - '.github/actions/docs/**'
               - '.github/workflows/ci.yml'
-            frontend:
+            frontend: &frontend
               - 'quickstart/frontend/**'
+              - 'quickstart/common/openapi.yaml'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'tsconfig.base.json'
+              - '.github/actions/setup/pnpm/**'
               - '.github/actions/frontend-build/**'
               - '.github/workflows/ci.yml'
+            typecheck:
+              - *frontend
+              - 'quickstart/integration-test/**'
+              - '.github/actions/typecheck/**'
       - id: resolve
         env:
           EVENT_NAME: ${{ github.event_name }}
           DAML: ${{ steps.filter.outputs.daml }}
           DOCS: ${{ steps.filter.outputs.docs }}
           FRONTEND: ${{ steps.filter.outputs.frontend }}
+          TYPECHECK: ${{ steps.filter.outputs.typecheck }}
         run: |
           if [ "${EVENT_NAME}" != "pull_request" ]; then
             {
               echo "daml=true"
               echo "docs=true"
               echo "frontend=true"
+              echo "typecheck=true"
             } >> "${GITHUB_OUTPUT}"
           else
             {
               echo "daml=${DAML}"
               echo "docs=${DOCS}"
               echo "frontend=${FRONTEND}"
+              echo "typecheck=${TYPECHECK}"
             } >> "${GITHUB_OUTPUT}"
           fi
 
@@ -127,6 +142,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/frontend-build
 
+  typecheck:
+    name: Typecheck
+    needs: [changes]
+    if: needs.changes.outputs.typecheck == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/typecheck
+
   integration-test:
     name: Integration tests
     runs-on: ubuntu-latest
@@ -148,7 +173,7 @@ jobs:
 
   ci-ok:
     name: All checks
-    needs: [changes, daml, docs, frontend-build, integration-test]
+    needs: [changes, daml, docs, frontend-build, typecheck, integration-test]
     if: always()
     runs-on: ubuntu-latest
     steps:

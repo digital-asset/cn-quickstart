@@ -1,0 +1,17 @@
+# Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
+# SPDX-License-Identifier: 0BSD
+
+name: Set up pnpm
+description: >-
+  Installs Node.js from .nvmrc and the pnpm version in the packageManager
+  field of package.json, then installs the workspace from pnpm-lock.yaml.
+  Fails when the lockfile is missing or out of date.
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      with:
+        node-version-file: .nvmrc
+        cache: true
+        require-lockfile: true

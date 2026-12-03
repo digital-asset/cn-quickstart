@@ -41,4 +41,7 @@ gradle-app.setting
 # direnv
 .direnv/
 
+# pnpm workspace
+node_modules/
+
 logs
