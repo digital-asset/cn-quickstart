@@ -242,10 +242,6 @@ vite-dev:
 stop: docker-available ## Stop the application
 	$(call docker-compose, $(RESOURCE_CONSTRAINT_CONFIG) down --remove-orphans)
 
-.PHONY: stop-application
-stop-application: docker-available ## Stop the application containers
-	$(call docker-compose, down)
-
 .PHONY: restart
 restart: stop start ## Restart the application
 
@@ -386,10 +382,6 @@ clean: ## Clean the build artifacts
 .PHONY: clean-docker
 clean-docker: clean-shell clean-canton-console ## Stop and remove application Docker containers and volumes
 	$(call docker-compose, $(RESOURCE_CONSTRAINT_CONFIG) down -v --remove-orphans)
-
-.PHONY: clean-application
-clean-application: docker-available ## Stop and remove the application containers and volumes
-	$(call docker-compose, down -v)
 
 .PHONY: clean-all
 clean-all: clean clean-docker clean-all-docker ## Stop and remove all build artifacts, Docker containers and volumes

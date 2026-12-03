@@ -382,9 +382,6 @@ The Participant Query Store (PQS) is recommended for querying ledger data.
 | clean-all           | Stop and remove all build artifacts, Docker    |
 |                     | containers and volumes.                        |
 +---------------------+------------------------------------------------+
-| clean-application   | Stop and remove the application containers     |
-|                     | and volumes.                                   |
-+---------------------+------------------------------------------------+
 | clean-canton-       | Stop and remove the Canton console container.  |
 | console             |                                                |
 +---------------------+------------------------------------------------+
@@ -422,8 +419,6 @@ The Participant Query Store (PQS) is recommended for querying ledger data.
 | status              | Show status of Docker containers.              |
 +---------------------+------------------------------------------------+
 | stop                | Stop the application.                          |
-+---------------------+------------------------------------------------+
-| stop-application    | Stop the application containers.               |
 +---------------------+------------------------------------------------+
 | tail                | Tail logs of Docker containers.                |
 +---------------------+------------------------------------------------+
