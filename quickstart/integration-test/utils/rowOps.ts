@@ -2,7 +2,8 @@ import {expect, type Page, type Locator} from '@playwright/test';
 
 export default class RowOps {
   page: Page;
-  protected matchingRow: Locator;
+  /** Default row for helpers called without one. `withRowMatching` sets it. */
+  protected matchingRow!: Locator;
 
   constructor(page: Page) {
     this.page = page;

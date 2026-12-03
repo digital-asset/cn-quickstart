@@ -1,0 +1,13 @@
+# Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
+# SPDX-License-Identifier: 0BSD
+
+packages:
+  - quickstart/frontend
+  - quickstart/integration-test
+
+allowBuilds:
+  esbuild: true
+
+# Keeps pnpm-lock.yaml one YAML document: Dependabot makes no alerts for a
+# lockfile that also pins pnpm. pnpm/setup still installs packageManager in CI.
+pmOnFail: ignore

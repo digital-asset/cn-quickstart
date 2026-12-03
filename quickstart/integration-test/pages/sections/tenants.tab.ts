@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: 0BSD
 
 import { expect, type Page, type Locator } from '@playwright/test';
-// @ts-ignore
 import { TENANTS_URL } from '../../tests/global.ts';
 
 
