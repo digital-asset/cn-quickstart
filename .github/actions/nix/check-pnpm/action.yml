@@ -1,0 +1,27 @@
+# Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
+# SPDX-License-Identifier: 0BSD
+
+name: Check the Nix pnpm hashes
+description: >-
+  Checks that each hash in nix/pnpm.nix is npm's integrity value for the pnpm
+  version in the packageManager field of package.json.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        version="$(jq -r '.packageManager | ltrimstr("pnpm@")' package.json)"
+        targets="$(grep -oE 'name = "[^"]+"; hash = "[^"]+"' nix/pnpm.nix)" || {
+          echo "::error file=nix/pnpm.nix::No target has its name and hash on one line"
+          exit 1
+        }
+        status=0
+        while IFS='"' read -r _ name _ hash _; do
+          expected="$(curl -fsS "https://registry.npmjs.org/@pnpm/exe.${name}/${version}" | jq -r .dist.integrity)"
+          if [ "${hash}" != "${expected}" ]; then
+            echo "::error file=nix/pnpm.nix::The ${name} hash for pnpm ${version} is ${expected}"
+            status=1
+          fi
+        done <<< "${targets}"
+        exit "${status}"

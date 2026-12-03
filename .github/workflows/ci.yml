@@ -48,6 +48,7 @@ jobs:
       docs: ${{ steps.resolve.outputs.docs }}
       frontend: ${{ steps.resolve.outputs.frontend }}
       typecheck: ${{ steps.resolve.outputs.typecheck }}
+      nix-pnpm: ${{ steps.resolve.outputs.nix-pnpm }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -88,6 +89,11 @@ jobs:
               - *frontend
               - 'quickstart/integration-test/**'
               - '.github/actions/typecheck/**'
+            nix-pnpm:
+              - 'package.json'
+              - 'nix/pnpm.nix'
+              - '.github/actions/nix/check-pnpm/**'
+              - '.github/workflows/ci.yml'
       - id: resolve
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -95,6 +101,7 @@ jobs:
           DOCS: ${{ steps.filter.outputs.docs }}
           FRONTEND: ${{ steps.filter.outputs.frontend }}
           TYPECHECK: ${{ steps.filter.outputs.typecheck }}
+          NIX_PNPM: ${{ steps.filter.outputs.nix-pnpm }}
         run: |
           if [ "${EVENT_NAME}" != "pull_request" ]; then
             {
@@ -102,6 +109,7 @@ jobs:
               echo "docs=true"
               echo "frontend=true"
               echo "typecheck=true"
+              echo "nix-pnpm=true"
             } >> "${GITHUB_OUTPUT}"
           else
             {
@@ -109,6 +117,7 @@ jobs:
               echo "docs=${DOCS}"
               echo "frontend=${FRONTEND}"
               echo "typecheck=${TYPECHECK}"
+              echo "nix-pnpm=${NIX_PNPM}"
             } >> "${GITHUB_OUTPUT}"
           fi
 
@@ -152,6 +161,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/typecheck
 
+  nix-pnpm:
+    name: Nix pnpm hashes
+    needs: [changes]
+    if: needs.changes.outputs.nix-pnpm == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/nix/check-pnpm
+
   integration-test:
     name: Integration tests
     runs-on: ubuntu-latest
@@ -173,7 +192,7 @@ jobs:
 
   ci-ok:
     name: All checks
-    needs: [changes, daml, docs, frontend-build, typecheck, integration-test]
+    needs: [changes, daml, docs, frontend-build, typecheck, nix-pnpm, integration-test]
     if: always()
     runs-on: ubuntu-latest
     steps:
