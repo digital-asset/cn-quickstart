@@ -3,8 +3,9 @@
 
 name: Install dpm
 description: >-
-  Installs dpm 3.6.3 for the rest of the job and exports DPM_HOME,
-  DPM_SDK_VERSION, and PATH. The install is removed when the job ends.
+  Installs dpm with the standard installer, checks the SDK tarball
+  checksum, and exports DPM_HOME, DPM_SDK_VERSION, and PATH.
+  The install is removed when the job ends.
 
 runs:
   using: composite

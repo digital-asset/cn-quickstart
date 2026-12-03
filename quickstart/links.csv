@@ -1,2 +1,2 @@
 #REPO,COMMIT_SHA,SOURCE_PATH,DEST_PATH
-git@github.com:hyperledger-labs/splice.git,a6e73a2aa938623d9168f717ef71f3aa16c67d2e,cluster/compose/localnet,docker/modules
+git@github.com:canton-network/splice.git,e79cf960396662a6947acbdcd2efcc8cfa20193c,cluster/compose/localnet,docker/modules
