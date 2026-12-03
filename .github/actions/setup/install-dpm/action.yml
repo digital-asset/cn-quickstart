@@ -3,8 +3,8 @@
 
 name: Install dpm
 description: >-
-  Installs dpm the same way as the standard installer, checks the
-  tarball checksum, and exports DPM_HOME, DPM_SDK_VERSION, and PATH.
+  Installs dpm with the standard installer, checks the SDK tarball
+  checksum, and exports DPM_HOME, DPM_SDK_VERSION, and PATH.
   The install is removed when the job ends.
 
 runs:
