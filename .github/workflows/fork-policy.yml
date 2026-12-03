@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           files="$(gh api --paginate "repos/${REPO}/pulls/${PR}/files" --jq '.[] | .filename, (.previous_filename // empty)' | awk 'NF && !seen[$0]++')"
-          pattern='^(\.github/|package\.json$|(.*/)?(package-lock\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.nvmrc|poetry\.lock|pyproject\.toml|flake\.lock|gradle/libs\.versions\.toml|gradle-wrapper\.properties)$|.*\.gradle\.kts$)'
+          pattern='^(\.github/|(.*/)?(package\.json|package-lock\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.nvmrc|poetry\.lock|pyproject\.toml|flake\.lock|gradle/libs\.versions\.toml|gradle-wrapper\.properties)$|.*\.gradle\.kts$)'
           flagged="$(printf '%s\n' "${files}" | grep -E "${pattern}" || true)"
           if [ -z "${flagged}" ]; then
             exit 0
@@ -75,7 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           files="$(gh api --paginate "repos/${REPO}/pulls/${PR}/files" --jq '.[] | .filename, (.previous_filename // empty)' | awk 'NF && !seen[$0]++')"
-          pattern='^(\.github/|package\.json$|(.*/)?(package-lock\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.nvmrc|poetry\.lock|pyproject\.toml|flake\.lock|gradle/libs\.versions\.toml|gradle-wrapper\.properties)$|.*\.gradle\.kts$)'
+          pattern='^(\.github/|(.*/)?(package\.json|package-lock\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.nvmrc|poetry\.lock|pyproject\.toml|flake\.lock|gradle/libs\.versions\.toml|gradle-wrapper\.properties)$|.*\.gradle\.kts$)'
           flagged="$(printf '%s\n' "${files}" | grep -E "${pattern}" || true)"
           marker='<!-- fork-policy -->'
           # One id per page. Keep the first without closing the API stream early.
