@@ -80,7 +80,7 @@ fi
 echo "  DPM_SDK_VERSION=$DPM_SDK_VERSION"
 
 # The ledger API proto follows the Canton release, not the Daml SDK.
-# Splice records that release in nix/canton-sources.json (3.7.4 for Splice 0.10.3).
+# Splice records that release in nix/canton-sources.json.
 CANTON_SOURCES_URL="https://raw.githubusercontent.com/hyperledger-labs/splice/refs/heads/release-line-${SPLICE_VERSION}/nix/canton-sources.json"
 DAML_RUNTIME_VERSION=$(curl -fsSL "$CANTON_SOURCES_URL" | jq -r '.version')
 if [ -z "$DAML_RUNTIME_VERSION" ] || [ "$DAML_RUNTIME_VERSION" = "null" ]; then

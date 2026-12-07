@@ -43,7 +43,7 @@ pkgs.stdenv.mkDerivation {
 
     # damlc ide expects script-service.jar inside its own resources directory,
     # but dpm installs it as a separate daml-script component. SDK component
-    # versions may differ from the SDK release version (e.g. daml-shell 3.7.0 and scribe 3.7.2 for SDK 3.7.3).
+    # versions may differ from the SDK release version.
 
     script_jar=$(echo $out/cache/components/daml-script/*/script-service.jar | awk '{print $1}')
     if [ -z "$script_jar" ] || [ ! -f "$script_jar" ]; then

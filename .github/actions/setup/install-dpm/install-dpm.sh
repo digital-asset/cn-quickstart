@@ -2,7 +2,7 @@
 # Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 # SPDX-License-Identifier: 0BSD
 
-# Installs dpm 3.7.3 under RUNNER_TEMP with the standard installer
+# Installs dpm under RUNNER_TEMP with the standard installer
 # (https://get.digitalasset.com/install/install.sh) and exports DPM_HOME,
 # DPM_SDK_VERSION and PATH for the rest of the job.
 #

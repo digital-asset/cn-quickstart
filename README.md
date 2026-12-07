@@ -96,10 +96,20 @@ Don't run `make start-localnet` and `make start` at the same time: both use the 
 
 LocalNet's Postgres data directory is `/var/lib/postgresql` (Postgres 18). A volume created by an older LocalNet will not start; run `make clean-localnet` before starting again.
 
-### Versions
+## Versions
 
-`quickstart/.env` pins the versions this project builds and runs with: `SPLICE_VERSION` is `0.10.5` (the LocalNet images) and `DAML_RUNTIME_VERSION` is `3.7.6` (the Canton ledger API libraries the Java backend builds against).
-Each `daml.yaml` and the dpm install pin Daml SDK `3.7.3`. The PQS image is `3.7.2` and the daml-shell image is `3.7.0`. These follow DevNet.
+This project builds and runs with these versions:
+
+| Component | Version | Pinned in |
+|---|---|---|
+| Splice (the LocalNet images) | `0.10.5` | `SPLICE_VERSION` in `quickstart/.env`, and the Splice commit in `quickstart/links.csv` |
+| Canton ledger API (the libraries the Java backend builds against) | `3.7.6` | `DAML_RUNTIME_VERSION` in `quickstart/.env` |
+| Daml SDK | `3.7.3` | `sdk-version` in each `daml.yaml`, `nix/dpm.nix` and `.github/actions/setup/install-dpm/install-dpm.sh` |
+| PQS | `3.7.2` | `PQS_VERSION` in `quickstart/.env` and `quickstart/docker/modules/devnet/compose.env` |
+| daml-shell | `3.7.0` | `SHELL_VERSION` in `quickstart/docker/modules/daml-shell/compose.env` |
+| Java codegen (transcode) | `3.7.2` | `transcode` in `quickstart/buildSrc/src/main/kotlin/Dependencies.kt` |
+
+These follow DevNet.
 These can still differ from the versions running on DevNet, TestNet and MainNet.
 Before you deploy to a shared network, check the [Version Compatibility Dashboard](https://docs.canton.network/shared/version-compatibility-dashboard).
 
