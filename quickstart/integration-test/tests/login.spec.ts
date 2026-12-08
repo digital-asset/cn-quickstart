@@ -1,5 +1,4 @@
 import {test, expect, BrowserContext, Page} from '@playwright/test';
-// @ts-ignore
 import {PROVIDER_STORAGE, USER_STORAGE} from './global.ts';
 import {promises as fs} from 'fs';
 

@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "typecheck": "pnpm --recursive --no-bail run typecheck"
+  }
+}

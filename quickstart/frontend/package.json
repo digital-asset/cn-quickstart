@@ -4,9 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "gen:openapi": "npx --yes openapicmd typegen --client ../common/openapi.yaml >| src/openapi.d.ts",
+    "gen:openapi": "pnpm dlx openapicmd@2.9.2 typegen --client ../common/openapi.yaml >| src/openapi.d.ts",
     "dev": "vite",
-    "build": "npm run gen:openapi && tsc -b --noEmit && vite build",
+    "typecheck": "pnpm run gen:openapi && tsc -b --noEmit",
+    "build": "pnpm run typecheck && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -28,7 +29,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.26",
     "globals": "^15.15.0",
-    "typescript": "^5.9.3",
+    "typescript": "^6.0.3",
     "typescript-eslint": "^8.58.2",
     "vite": "^6.4.5"
   }
