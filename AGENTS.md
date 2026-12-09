@@ -31,7 +31,7 @@ Don't run `make setup`, `make build` or `make start` for this. `make start` alwa
 
 ## LocalNet facts
 
-- LocalNet files: the first `make` command that runs Compose fetches Splice `cluster/compose/localnet` at the `SPLICE_VERSION` tag into `quickstart/.cache/splice-<version>/localnet/`. Read the compose and env files there. Set `LOCALNET_DIR` to use another copy.
+- LocalNet files: Quickstart fetches Splice `cluster/compose/localnet` at the `SPLICE_VERSION` tag into `quickstart/.cache/splice-<version>/localnet/` the first time it needs them. Read the compose and env files there. Set `LOCALNET_DIR` to use another copy.
 - Three validators: App User (port prefix `2`), App Provider (`3`) and Super Validator (`4`). The Super Validator also runs the synchronizer.
 - JSON Ledger API: `http://localhost:2975`, `:3975`, `:4975`. gRPC Ledger API: `:2901`, `:3901`, `:4901`. LocalNet host ports bind to `127.0.0.1` unless `HOST_BIND_IP` is set. `HOST_BIND_IP=0.0.0.0` publishes those ports, including the unauthenticated participant Admin APIs.
 - Readiness: `curl -f http://localhost:3975/readyz` (JSON Ledger API) and `curl -f http://localhost:3903/api/validator/readyz` (validator).

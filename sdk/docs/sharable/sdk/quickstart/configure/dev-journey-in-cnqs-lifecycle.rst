@@ -150,7 +150,7 @@ The ``LocalNet`` environment is defined in the Docker Compose files:
 
 -  quickstart/.cache/splice-<version>/localnet/compose.yaml
 
-The Makefile fetches the LocalNet files from the Splice repository into ``quickstart/.cache/splice-<version>/localnet/``, where ``<version>`` is ``SPLICE_VERSION`` in ``quickstart/.env``.
+Quickstart fetches the LocalNet files from the Splice repository into ``quickstart/.cache/splice-<version>/localnet/``, where ``<version>`` is ``SPLICE_VERSION`` in ``quickstart/.env``.
 
 Key configuration files:
 

@@ -165,7 +165,7 @@ You can remove ports in their appropriate Docker file.
 Health checks
 -------------
 
-Health check endpoints for each validator are in ``quickstart/.cache/splice-<version>/localnet/docker/splice/health-check.sh``, which the first ``make`` command fetches from the Splice repository.
+Health check endpoints for each validator are in ``quickstart/.cache/splice-<version>/localnet/docker/splice/health-check.sh``. Quickstart fetches this file from the Splice repository the first time it needs it.
 
 .. code-block:: bash
 

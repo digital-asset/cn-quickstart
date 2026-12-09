@@ -1292,7 +1292,7 @@ Additional ports the default setup exposes
 Health checks
 ~~~~~~~~~~~~~
 
-You can find the health check endpoints for each validator in ``quickstart/.cache/splice-<version>/localnet/docker/splice/health-check.sh``, which the first ``make`` command fetches from the Splice repository.
+You can find the health check endpoints for each validator in ``quickstart/.cache/splice-<version>/localnet/docker/splice/health-check.sh``. Quickstart fetches this file from the Splice repository the first time it needs it.
 
 Empty responses indicate healthy services.
 

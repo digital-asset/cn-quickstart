@@ -46,5 +46,5 @@ node_modules/
 
 logs
 
-# Splice LocalNet, fetched by quickstart/Makefile
+# Splice LocalNet files, fetched at the SPLICE_VERSION tag
 quickstart/.cache/
