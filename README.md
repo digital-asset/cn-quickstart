@@ -98,7 +98,7 @@ LocalNet's Postgres data directory is `/var/lib/postgresql` (Postgres 18). A vol
 
 ### Versions
 
-`quickstart/.env` pins the versions this project builds and runs with: `SPLICE_VERSION` is `0.10.3` (the LocalNet images) and `DAML_RUNTIME_VERSION` is `3.7.4` (the Canton ledger API libraries the Java backend builds against).
+`quickstart/.env` pins the versions this project builds and runs with: `SPLICE_VERSION` is `0.10.5` (the LocalNet images) and `DAML_RUNTIME_VERSION` is `3.7.6` (the Canton ledger API libraries the Java backend builds against).
 Each `daml.yaml` and the dpm install pin Daml SDK `3.7.3`. The PQS image is `3.7.2` and the daml-shell image is `3.7.0`. These follow DevNet.
 These can still differ from the versions running on DevNet, TestNet and MainNet.
 Before you deploy to a shared network, check the [Version Compatibility Dashboard](https://docs.canton.network/shared/version-compatibility-dashboard).
