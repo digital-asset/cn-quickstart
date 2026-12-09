@@ -1292,7 +1292,7 @@ Additional ports the default setup exposes
 Health checks
 ~~~~~~~~~~~~~
 
-You can find the health check endpoints for each validator in ``quickstart/docker/modules/localnet/docker/splice/health-check.sh``.
+You can find the health check endpoints for each validator in ``quickstart/.cache/splice-<version>/localnet/docker/splice/health-check.sh``, which the first ``make`` command fetches from the Splice repository.
 
 Empty responses indicate healthy services.
 
@@ -1305,7 +1305,7 @@ Empty responses indicate healthy services.
 Access admin ports
 ~~~~~~~~~~~~~~~~~~
 
-Admin ports are defined in ``quickstart/docker/modules/localnet/compose.yaml``
+Admin ports are defined in ``quickstart/.cache/splice-<version>/localnet/compose.yaml``
 
 .. code-block:: bash
    :name: cf-docs-snippet-cn-quickstart-json-api-access-admin-ports-start

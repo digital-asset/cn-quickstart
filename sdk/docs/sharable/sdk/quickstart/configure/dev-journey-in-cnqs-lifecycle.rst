@@ -148,7 +148,9 @@ The ``LocalNet`` environment is defined in the Docker Compose files:
 
 -  quickstart/compose.yaml
 
--  quickstart/docker/modules/localnet/compose.yaml
+-  quickstart/.cache/splice-<version>/localnet/compose.yaml
+
+The Makefile fetches the LocalNet files from the Splice repository into ``quickstart/.cache/splice-<version>/localnet/``, where ``<version>`` is ``SPLICE_VERSION`` in ``quickstart/.env``.
 
 Key configuration files:
 
@@ -156,15 +158,15 @@ Key configuration files:
 
 -  quickstart/.env.local: Local environment overrides
 
--  quickstart/docker/modules/localnet/compose.env: LocalNet module configuration
+-  quickstart/.cache/splice-<version>/localnet/compose.env: LocalNet module configuration
 
--  quickstart/docker/modules/localnet/env/common.env: Network-specific configuration
+-  quickstart/.cache/splice-<version>/localnet/env/common.env: Network-specific configuration
 
--  quickstart/docker/modules/localnet/conf/console/app.conf: Canton console configuration
+-  quickstart/.cache/splice-<version>/localnet/conf/console/app.conf: Canton console configuration
 
--  quickstart/docker/modules/localnet/conf/canton/: Canton node configurations
+-  quickstart/.cache/splice-<version>/localnet/conf/canton/: Canton node configurations
 
--  quickstart/docker/modules/localnet/conf/splice/: Splice application configurations
+-  quickstart/.cache/splice-<version>/localnet/conf/splice/: Splice application configurations
 
 LocalNet persists data through Docker volumes. 
 Its network topology can be modified to meet specific business requirements.

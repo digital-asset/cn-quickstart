@@ -72,7 +72,7 @@ You may change this later by running `make setup`.
 ## LocalNet only
 
 If you only need a running network, for example to deploy and test your own Daml code, start LocalNet without the Quickstart application.
-This needs only Docker: no `make setup`, no `make build`, and no Nix, JDK or Node.js.
+This needs only Docker and git: no `make setup`, no `make build`, and no Nix, JDK or Node.js. The first start fetches the LocalNet files from the Splice repository.
 
 ```bash
 $ cd quickstart
@@ -102,7 +102,7 @@ This project builds and runs with these versions:
 
 | Component | Version | Pinned in |
 |---|---|---|
-| Splice (the LocalNet images) | `0.10.5` | `SPLICE_VERSION` in `quickstart/.env`, and the Splice commit in `quickstart/links.csv` |
+| Splice (the LocalNet images, and the LocalNet files that Make fetches at this tag) | `0.10.5` | `SPLICE_VERSION` in `quickstart/.env` |
 | Canton ledger API (the libraries the Java backend builds against) | `3.7.6` | `DAML_RUNTIME_VERSION` in `quickstart/.env` |
 | Daml SDK | `3.7.3` | `sdk-version` in each `daml.yaml`, `nix/dpm.nix` and `.github/actions/setup/install-dpm/install-dpm.sh` |
 | PQS | `3.7.2` | `PQS_VERSION` in `quickstart/.env` and `quickstart/docker/modules/devnet/compose.env` |
@@ -392,7 +392,7 @@ Quickstart uses a port suffix scheme for participant/validator services:
 # Docker Compose-based development for LocalNet
 Quickstart leverages Docker Compose for modular development. 
 Instead of relying on a single extensive docker-compose.yaml file, this approach orchestrates multiple compose files and corresponding environment files for each Quickstart module. 
-Splice LocalNet is housed within the `docker/modules/localnet` directory. 
+Splice LocalNet comes from the Splice repository: the Makefile fetches `cluster/compose/localnet` at the `SPLICE_VERSION` tag into `quickstart/.cache/splice-<version>/localnet/` the first time a Compose command needs it.
 In the `Makefile`, Docker Compose commands are dynamically assembled from Splice LocalNet, Quickstart modules, and Quickstart-specific compose and environment files, arranged in an order that respects the interdependencies of the various components.
 
 Some modules (e.g., Keycloak) are optional and can be toggled on or off based on your selections made during `make setup`. 
@@ -434,7 +434,7 @@ This approach enhances security and clearly separates services in line with ente
 The Quickstart repository includes modular components that can be reused in developer projects outside of Quickstart. 
 These modules are located in the `docker/modules` directory by default, however, they can be sourced from any directory by setting the `MODULES_DIR` environment variable accordingly.
 
-Splice LocalNet is a special module borrowed from the [Splice repository](https://github.com/hyperledger-labs/splice/tree/main/cluster/compose/localnet) and is placed by default in `docker/modules`. It can also be relocated by properly configuring the LOCALNET_DIR environment variable.
+Splice LocalNet is a special module from the [Splice repository](https://github.com/canton-network/splice/tree/main/cluster/compose/localnet). The Makefile fetches it at the `SPLICE_VERSION` tag into `quickstart/.cache/splice-<version>/localnet/`. To use another copy, for example without network access, set `LOCALNET_DIR` to its directory.
 
 Each module provides specific functionality and may depend on other modules. The currently supported modules are:
 

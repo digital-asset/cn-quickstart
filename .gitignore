@@ -45,3 +45,6 @@ gradle-app.setting
 node_modules/
 
 logs
+
+# Splice LocalNet, fetched by quickstart/Makefile
+quickstart/.cache/

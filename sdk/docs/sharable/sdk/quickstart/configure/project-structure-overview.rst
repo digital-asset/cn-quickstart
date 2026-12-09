@@ -26,7 +26,7 @@ The Provider and User are independent parties, each requiring their own validato
 They coordinate through the Super Validator.
 Payments require Canton Wallet integration and Splice dependencies.
 
-This four-party model shapes the project. The Splice container runs all three validators with configs in ``docker/modules/localnet/conf/splice/`` (app-provider/, app-user/, sv/), provider and user application modules in ``backend/`` and ``frontend/``, payment contracts in ``daml/``, and Splice DARs in ``daml/dars/``.
+This four-party model shapes the project. The Splice container runs all three validators with configs in ``.cache/splice-<version>/localnet/conf/splice/`` (app-provider/, app-user/, sv/), provider and user application modules in ``backend/`` and ``frontend/``, payment contracts in ``daml/``, and Splice DARs in ``daml/dars/``.
 
 Work through the :ref:`quickstart-explore-the-demo` guide for the complete workflow walkthrough.
 
@@ -165,7 +165,7 @@ You can remove ports in their appropriate Docker file.
 Health checks
 -------------
 
-Health check endpoints for each validator are in ``..docker/splice/health-check.sh``.
+Health check endpoints for each validator are in ``quickstart/.cache/splice-<version>/localnet/docker/splice/health-check.sh``, which the first ``make`` command fetches from the Splice repository.
 
 .. code-block:: bash
 
@@ -175,7 +175,7 @@ Health check endpoints for each validator are in ``..docker/splice/health-check.
 
 Empty responses indicate healthy services.
 
-Admin ports are defined in ``quickstart/docker/modules/localnet/compose.yaml``
+Admin ports are defined in ``quickstart/.cache/splice-<version>/localnet/compose.yaml``
 
 .. code-block:: bash
     :name: cf-docs-snippet-cn-quickstart-project-structure-health-check-admin-ports-start
