@@ -21,9 +21,9 @@ object Deps {
 
     object transcode {
         /**
-         * Newest 3.7 release that publishes the Java codegen plugin and its runtime.
-         * 3.7.3 and 3.7.4 publish the codecs, but neither the plugin nor the runtime.
-         * Independent of the SDK version and of DAML_RUNTIME_VERSION.
+         * Newest release of the Java codegen plugin and its runtime in the Daml SDK's minor line.
+         * The generator reads DARs with the Daml LF reader of that line, so bump it with the SDK.
+         * Later releases publish the codecs, but neither the plugin nor the runtime.
          */
         val version get() = "3.7.2"
 

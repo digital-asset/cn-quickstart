@@ -25,8 +25,15 @@ ifndef MODULES_DIR
   export MODULES_DIR=$(shell pwd)/docker/modules
 endif
 
+# Splice LocalNet is cluster/compose/localnet in the Splice repository at the SPLICE_VERSION tag.
+# ensure-localnet fetches it into this git-ignored cache. Set LOCALNET_DIR to use another copy.
+SPLICE_REPO := https://github.com/canton-network/splice.git
+# Keep the last directory named localnet: Compose names the start-localnet project, and so its volumes, after it.
+CACHE_DIR := $(shell pwd)/.cache
+LOCALNET_CACHE := $(CACHE_DIR)/splice-$(SPLICE_VERSION)/localnet
+
 ifndef LOCALNET_DIR
-  export LOCALNET_DIR=$(MODULES_DIR)/localnet
+  export LOCALNET_DIR=$(LOCALNET_CACHE)
 endif
 
 # Print out info about paths:
@@ -102,8 +109,32 @@ endif
 #DOCKER_COMPOSE_FILES += -f <your_custom_compose_overrides.yaml>
 #DOCKER_COMPOSE_ENVFILE += --env-file <your_custom_env_overrides_file>
 
+# Fetch LocalNet into LOCALNET_CACHE unless LOCALNET_DIR already has it. The temporary checkout is in
+# CACHE_DIR, so the final mv is a rename and LOCALNET_CACHE never holds a partial fetch.
+define ensure-localnet
+	@if [ ! -f "$(LOCALNET_DIR)/compose.yaml" ]; then \
+	  if [ "$(LOCALNET_DIR)" != "$(LOCALNET_CACHE)" ]; then \
+	    echo "LOCALNET_DIR=$(LOCALNET_DIR) has no compose.yaml" >&2; exit 1; \
+	  fi; \
+	  if [ -z "$(SPLICE_VERSION)" ]; then \
+	    echo "SPLICE_VERSION is not set. It comes from quickstart/.env" >&2; exit 1; \
+	  fi; \
+	  echo "Fetching Splice LocalNet $(SPLICE_VERSION) into $(LOCALNET_CACHE)" >&2; \
+	  mkdir -p "$(CACHE_DIR)" && \
+	  tmp=$$(mktemp -d "$(CACHE_DIR)/.fetch.XXXXXX") && trap 'rm -rf "$$tmp"' EXIT && \
+	  git -C "$$tmp" init -q && \
+	  git -C "$$tmp" remote add origin "$(SPLICE_REPO)" && \
+	  git -C "$$tmp" sparse-checkout set cluster/compose/localnet && \
+	  git -C "$$tmp" fetch -q --depth 1 --filter=blob:none origin "refs/tags/$(SPLICE_VERSION)" && \
+	  git -C "$$tmp" checkout -q FETCH_HEAD && \
+	  rm -rf "$(LOCALNET_CACHE)" && mkdir -p "$(dir $(LOCALNET_CACHE))" && \
+	  mv "$$tmp/cluster/compose/localnet" "$(LOCALNET_CACHE)"; \
+	fi
+endef
+
 # Function to run docker-compose with default files and environment
 define docker-compose
+	$(ensure-localnet)
 	docker compose $(DOCKER_COMPOSE_FILES) $(DOCKER_COMPOSE_ENVFILE) $(DOCKER_COMPOSE_PROFILES) $(1)
 endef
 
@@ -246,7 +277,7 @@ stop: docker-available ## Stop the application
 restart: stop start ## Restart the application
 
 # LocalNet only: the Splice LocalNet network without the QuickStart application.
-# Needs only Docker: no `make setup`, no `make build`, no JDK or Node.js.
+# Needs only Docker and git: no `make setup`, no `make build`, no JDK or Node.js.
 # Don't run it at the same time as `make start`; both bind the same ports.
 # RESOURCE_CONSTRAINT_CONFIG also lists application modules, so use LocalNet's file only.
 ifeq ($(RESOURCE_CONSTRAINTS_ENABLED),true)
@@ -260,18 +291,22 @@ LOCALNET_ONLY_COMPOSE = docker compose \
 
 .PHONY: start-localnet
 start-localnet: docker-available ## Start only Splice LocalNet, without building or starting the application
+	$(ensure-localnet)
 	$(LOCALNET_ONLY_COMPOSE) up -d
 
 .PHONY: stop-localnet
 stop-localnet: docker-available ## Stop LocalNet started with start-localnet, keeping its data
+	$(ensure-localnet)
 	$(LOCALNET_ONLY_COMPOSE) down
 
 .PHONY: clean-localnet
 clean-localnet: docker-available ## Stop LocalNet started with start-localnet and remove its data
+	$(ensure-localnet)
 	$(LOCALNET_ONLY_COMPOSE) down -v
 
 .PHONY: status-localnet
 status-localnet: docker-available ## Show status of LocalNet started with start-localnet
+	$(ensure-localnet)
 	$(LOCALNET_ONLY_COMPOSE) ps
 
 # Utility targets

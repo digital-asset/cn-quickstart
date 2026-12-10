@@ -45,3 +45,6 @@ gradle-app.setting
 node_modules/
 
 logs
+
+# Splice LocalNet files, fetched at the SPLICE_VERSION tag
+quickstart/.cache/

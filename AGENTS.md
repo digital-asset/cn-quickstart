@@ -20,7 +20,7 @@ All `make` commands run from the `quickstart/` directory.
 
 ```bash
 cd quickstart
-make start-localnet   # needs only Docker
+make start-localnet   # needs only Docker and git
 make status-localnet
 make clean-localnet   # stop and remove data when done
 ```
@@ -31,6 +31,7 @@ Don't run `make setup`, `make build` or `make start` for this. `make start` alwa
 
 ## LocalNet facts
 
+- LocalNet files: Quickstart fetches Splice `cluster/compose/localnet` at the `SPLICE_VERSION` tag into `quickstart/.cache/splice-<version>/localnet/` the first time it needs them. Read the compose and env files there. Set `LOCALNET_DIR` to use another copy.
 - Three validators: App User (port prefix `2`), App Provider (`3`) and Super Validator (`4`). The Super Validator also runs the synchronizer.
 - JSON Ledger API: `http://localhost:2975`, `:3975`, `:4975`. gRPC Ledger API: `:2901`, `:3901`, `:4901`. LocalNet host ports bind to `127.0.0.1` unless `HOST_BIND_IP` is set. `HOST_BIND_IP=0.0.0.0` publishes those ports, including the unauthenticated participant Admin APIs.
 - Readiness: `curl -f http://localhost:3975/readyz` (JSON Ledger API) and `curl -f http://localhost:3903/api/validator/readyz` (validator).
@@ -48,7 +49,7 @@ Details: [LocalNet](https://docs.canton.network/sdks-tools/development-tools/loc
 
 ## Versions
 
-`quickstart/.env` pins Splice `0.10.3` (`SPLICE_VERSION`, the LocalNet images) and Canton ledger API `3.7.4` (`DAML_RUNTIME_VERSION`, the Daml libraries for the Java backend). Each `daml.yaml` and the dpm install pin Daml SDK `3.7.3`. The PQS image is `3.7.2` and the daml-shell image is `3.7.0`. These pins follow DevNet and can differ from TestNet and MainNet; check the Version Compatibility Dashboard before deploying there.
+The [Versions](README.md#versions) table in `README.md` lists each pinned version and the file that pins it. These pins follow DevNet and can differ from TestNet and MainNet; check the Version Compatibility Dashboard before deploying there.
 
 ## Changing this repository
 
