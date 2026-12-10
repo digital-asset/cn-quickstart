@@ -102,8 +102,8 @@ This project builds and runs with these versions:
 
 | Component | Version | Pinned in |
 |---|---|---|
-| Splice (the LocalNet images and files) | `0.10.5` | `SPLICE_VERSION` in `quickstart/.env` |
-| Canton ledger API (the libraries the Java backend builds against) | `3.7.6` | `DAML_RUNTIME_VERSION` in `quickstart/.env` |
+| Splice (the LocalNet images and files) | `0.10.6` | `SPLICE_VERSION` in `quickstart/.env` |
+| Canton ledger API (the libraries the Java backend builds against) | `3.7.7` | `DAML_RUNTIME_VERSION` in `quickstart/.env` |
 | Daml SDK | `3.7.3` | `sdk-version` in each `daml.yaml`, `nix/dpm.nix` and `.github/actions/setup/install-dpm/install-dpm.sh` |
 | PQS | `3.7.2` | `PQS_VERSION` in `quickstart/.env` and `quickstart/docker/modules/devnet/compose.env` |
 | daml-shell | `3.7.0` | `SHELL_VERSION` in `quickstart/docker/modules/daml-shell/compose.env` |
