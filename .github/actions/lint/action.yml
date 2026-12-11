@@ -1,0 +1,14 @@
+# Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
+# SPDX-License-Identifier: 0BSD
+
+name: Lint
+description: >-
+  Installs the pnpm workspace and runs Biome over the frontend and the
+  integration tests. Fails when Biome reports an error. Does not modify files.
+
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup/pnpm
+    - shell: bash
+      run: pnpm lint

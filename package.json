@@ -2,6 +2,12 @@
   "private": true,
   "packageManager": "pnpm@12.25.1",
   "scripts": {
-    "typecheck": "pnpm --recursive --no-bail run typecheck"
+    "typecheck": "pnpm --recursive --no-bail run typecheck",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15"
   }
 }

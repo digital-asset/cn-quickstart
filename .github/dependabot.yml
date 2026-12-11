@@ -16,11 +16,3 @@ updates:
         update-types:
           - minor
           - patch
-    ignore:
-      # typescript-eslint, which the frontend lint uses, does not run on
-      # TypeScript 7.
-      # TODO: Remove this entry when
-      # https://github.com/typescript-eslint/typescript-eslint/issues/10940 closes.
-      - dependency-name: typescript
-        update-types:
-          - version-update:semver-major
