@@ -1,17 +1,17 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React, { useEffect, useState } from 'react';
-import { useLicenseStore } from '../stores/licenseStore';
-import { useUserStore } from '../stores/userStore';
-import LicenseRenewalRequestModal from '../components/LicenseRenewalRequestModal.tsx';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import LicenseArchiveModal from '../components/LicenseExpireModal.tsx';
-import { formatDateTime } from '../utils/format';
-
+import LicenseRenewalRequestModal from '../components/LicenseRenewalRequestModal.tsx';
 import type {
   License,
   LicenseRenewRequest,
 } from '../openapi.d.ts';
+import { useLicenseStore } from '../stores/licenseStore';
+import { useUserStore } from '../stores/userStore';
+import { formatDateTime } from '../utils/format';
 
 const LicensesView: React.FC = () => {
   const {
@@ -133,7 +133,7 @@ const LicensesView: React.FC = () => {
                 <td className="ellipsis-cell license-status">{license.isExpired ? 'EXPIRED' : 'ACTIVE'}</td>
                 <td className="license-actions">
                   {(isAdmin || (license.renewalRequests?.length ?? 0) > 0) && (
-                    <button
+                    <button type="button"
                       className="btn btn-primary btn-actions-license"
                       onClick={() => openRenewalModal(license.contractId)}
                     >
@@ -142,7 +142,7 @@ const LicensesView: React.FC = () => {
                   )
                   }
                   {license.expiresAt && license.isExpired && (
-                    <button
+                    <button type="button"
                       className="btn btn-danger btn-expire-license"
                       onClick={() => openArchiveModal(license.contractId)}
                     >

@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import type React from 'react';
+import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 type ModalProps = {
@@ -87,7 +88,7 @@ export default function Modal({
                         </div>
                         <div className="modal-body">{children}</div>
                         <div className="modal-footer">
-                            {footer ?? <button className={`btn btn-secondary ${confirmButtonClassName}`} 
+                            {footer ?? <button type="button" className={`btn btn-secondary ${confirmButtonClassName}`} 
                                             disabled={confirmButtonDisabled}
                                             onClick={() => (onConfirm ? onConfirm() : onClose())}>{confirmButtonLabel}
                                        </button>}

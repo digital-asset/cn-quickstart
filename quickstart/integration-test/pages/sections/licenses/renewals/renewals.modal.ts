@@ -1,7 +1,7 @@
-import {expect, type Page, type Locator} from '@playwright/test';
-import IssueRenewalModal from './issueRenewal.modal';
+import {expect, type Locator, type Page } from '@playwright/test';
 import RowOps from '../../../../utils/rowOps';
 import Wallet from '../../../wallet.page';
+import IssueRenewalModal from './issueRenewal.modal';
 
 export enum Button {
   New = 'New',

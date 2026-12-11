@@ -1,8 +1,8 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates.
 // SPDX-License-Identifier: 0BSD
 
-import React, { createContext, useContext, useState, useCallback } from 'react'
-import { useToast } from './toastStore'
+import type React from 'react'
+import { createContext, useCallback, useContext, useState } from 'react'
 import api from "../api.ts";
 import type {
     Client,
@@ -10,6 +10,7 @@ import type {
     TenantRegistrationRequest
 } from '../openapi.d.ts';
 import { withErrorHandling } from "../utils/error";
+import { useToast } from './toastStore'
 
 
 interface TenantRegistrationState {
@@ -38,7 +39,7 @@ export const TenantRegistrationProvider = ({
     const toast = useToast()
 
     const fetchTenantRegistrations = useCallback(
-        withErrorHandling(`Fetching Tenant Registrations`)(async () => {
+        withErrorHandling('Fetching Tenant Registrations')(async () => {
             const client: Client = await api.getClient();
             const response = await client.listTenantRegistrations();
             setRegistrations(response.data);
@@ -47,7 +48,7 @@ export const TenantRegistrationProvider = ({
     );
 
     const createTenantRegistration = useCallback(
-        withErrorHandling(`Creating Tenant Registration`)(async (request: TenantRegistrationRequest) => {
+        withErrorHandling('Creating Tenant Registration')(async (request: TenantRegistrationRequest) => {
             const client: Client = await api.getClient()
             // New name: createTenantRegistration
             const response = await client.createTenantRegistration({}, request)
@@ -70,7 +71,7 @@ export const TenantRegistrationProvider = ({
     )
 
     const deleteTenantRegistration = useCallback(
-        withErrorHandling(`Deleting Tenant Registration`)(async (tenantId: string) => {
+        withErrorHandling('Deleting Tenant Registration')(async (tenantId: string) => {
             const client: Client = await api.getClient()
             await client.deleteTenantRegistration({ tenantId: tenantId })
             setRegistrations((prev) => prev.filter((reg) => reg.tenantId !== tenantId))

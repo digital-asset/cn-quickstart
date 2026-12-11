@@ -1,4 +1,4 @@
-import {expect, type Page, type Locator} from '@playwright/test';
+import {expect, type Locator, type Page } from '@playwright/test';
 
 export default class RowOps {
   page: Page;

@@ -1,7 +1,8 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React, { createContext, useContext, useState, useCallback, useRef } from 'react'
+import type React from 'react'
+import { createContext, useCallback, useContext, useRef, useState } from 'react'
 
 interface ToastContextType {
     message: string

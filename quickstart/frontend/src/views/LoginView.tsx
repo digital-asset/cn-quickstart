@@ -1,10 +1,11 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React, { useEffect, useState } from 'react';
-import { useToast } from '../stores/toastStore';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import api from '../api';
-import { Client, LoginLink, FeatureFlags } from "../openapi";
+import type { Client, FeatureFlags, LoginLink } from "../openapi";
+import { useToast } from '../stores/toastStore';
 
 const LoginView: React.FC = () => {
     const [loginLinks, setLoginLinks] = useState<LoginLink[]>([]);
@@ -33,7 +34,7 @@ const LoginView: React.FC = () => {
                 toast.displayError('Error fetching feature flags');
             }
         };
-        fetchFeatureFlags();
+        void fetchFeatureFlags();
     }, [toast]);
 
     return (

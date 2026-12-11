@@ -1,14 +1,15 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates.
 // SPDX-License-Identifier: 0BSD
 
-import React, { useEffect, useState } from 'react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
+import api from '../api';
+import type { Client, FeatureFlags } from "../openapi";
+import type { TenantRegistrationRequest } from "../openapi.d.ts"
 import {
     useTenantRegistrationStore
 } from '../stores/tenantRegistrationStore'
-import type { TenantRegistrationRequest } from "../openapi.d.ts"
 import { useToast } from '../stores/toastStore';
-import api from '../api';
-import { Client, FeatureFlags } from "../openapi";
 
 
 const TenantRegistrationView: React.FC = () => {
@@ -42,7 +43,7 @@ const TenantRegistrationView: React.FC = () => {
     };
 
     useEffect(() => {
-        fetchFeatureFlags();
+        void fetchFeatureFlags();
         fetchTenantRegistrations()
     }, [fetchTenantRegistrations])
 
@@ -226,7 +227,7 @@ const TenantRegistrationView: React.FC = () => {
                                 <td>{registration.walletUrl}</td>
                                 {featureFlags?.authMode === 'shared-secret' && <td>{registration.users}</td>}
                                 <td>
-                                    <button
+                                    <button type="button"
                                         className="btn btn-danger"
                                         disabled={registration.internal}
                                         onClick={() => handleDelete(registration.tenantId)}

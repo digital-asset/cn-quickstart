@@ -1,8 +1,8 @@
-import {expect, test, type Page} from '@playwright/test';
-import {WALLET_URL, DEFAULT_PASSWORD} from '../tests/global';
-import {Keycloak} from '../utils/keycloak';
-import {onboardWalletUser} from '../utils/wallet';
+import {expect, type Page, test } from '@playwright/test';
 import * as process from 'process';
+import {DEFAULT_PASSWORD, WALLET_URL } from '../tests/global';
+import type {Keycloak} from '../utils/keycloak';
+import {onboardWalletUser} from '../utils/wallet';
 
 export default class Wallet {
   page: Page;

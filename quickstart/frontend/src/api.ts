@@ -9,6 +9,6 @@ const api: OpenAPIClientAxios = new OpenAPIClientAxios({
     withServer: { url: '/api' },
 });
 
-api.init();
+void api.init();
 
 export default api;

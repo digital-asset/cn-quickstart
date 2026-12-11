@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: 0BSD
 
 import { test } from '../fixtures/workflow';
-import { WALLET_URL } from './global.ts';
 import { Button as TenantButton } from "../pages/sections/tenants.tab";
+import { WALLET_URL } from './global.ts';
 
 
 test.describe('Tenant Registrations (E2E)', () => {

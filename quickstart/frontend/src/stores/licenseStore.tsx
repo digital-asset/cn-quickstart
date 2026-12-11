@@ -1,10 +1,9 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
-import { useToast } from './toastStore';
+import type React from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 import api from '../api';
-import { generateCommandId } from '../utils/commandId';
 import type {
     Client, CompleteLicenseRenewalRequest,
     License,
@@ -12,7 +11,9 @@ import type {
     LicenseRenewRequest,
     Metadata,
 } from '../openapi.d.ts';
+import { generateCommandId } from '../utils/commandId';
 import { withErrorHandling } from "../utils/error";
+import { useToast } from './toastStore';
 
 /**
  * The core shape of the License-related application state.
@@ -47,7 +48,7 @@ export const LicenseProvider = ({ children }: { children: React.ReactNode }) => 
      * Fetches all Licenses from the backend, including any associated renewal requests.
      */
     const fetchLicenses = useCallback(
-        withErrorHandling(`Fetching Licenses`)(async () => {
+        withErrorHandling('Fetching Licenses')(async () => {
             const client: Client = await api.getClient();
             const response = await client.listLicenses();
             setLicenses(response.data);
@@ -57,7 +58,7 @@ export const LicenseProvider = ({ children }: { children: React.ReactNode }) => 
      * Sends a request to renew a specific License, optionally refreshing the License list on success.
      */
     const renewLicense = useCallback(
-        withErrorHandling(`Renewing License`)(async (contractId: string, request: LicenseRenewRequest) => {
+        withErrorHandling('Renewing License')(async (contractId: string, request: LicenseRenewRequest) => {
             const client: Client = await api.getClient();
             const commandId = generateCommandId();
             await client.renewLicense({ contractId, commandId }, request);
@@ -71,7 +72,7 @@ export const LicenseProvider = ({ children }: { children: React.ReactNode }) => 
      * Sends a request to expire a specific License, optionally refreshing the License list on success.
      */
     const expireLicense = useCallback(
-        withErrorHandling(`Archiving License`)(async (contractId: string, meta: Metadata) => {
+        withErrorHandling('Archiving License')(async (contractId: string, meta: Metadata) => {
             const client: Client = await api.getClient();
             const commandId = generateCommandId();
             await client.expireLicense({ contractId, commandId }, { meta });
@@ -85,7 +86,7 @@ export const LicenseProvider = ({ children }: { children: React.ReactNode }) => 
      * Completes the renewal flow after the renewal request has been paid.
      */
     const completeLicenseRenewal = useCallback(
-        withErrorHandling(`Completing License Renewal`)(async (contractId: string, renewalRequestContractId: string, allocationContractId: string) => {
+        withErrorHandling('Completing License Renewal')(async (contractId: string, renewalRequestContractId: string, allocationContractId: string) => {
             const client: Client = await api.getClient();
             const commandId = generateCommandId();
 
@@ -106,7 +107,7 @@ export const LicenseProvider = ({ children }: { children: React.ReactNode }) => 
      * Sends a request to withdraw a specific License renewal request.
      */
     const withdrawLicenseRenewalRequest = useCallback(
-        withErrorHandling(`Withdrawing License renewal request`)(async (contractId: string) => {
+        withErrorHandling('Withdrawing License renewal request')(async (contractId: string) => {
             const client: Client = await api.getClient();
             const commandId = generateCommandId();
             await client.withdrawLicenseRenewalRequest({ contractId, commandId });
@@ -120,7 +121,7 @@ export const LicenseProvider = ({ children }: { children: React.ReactNode }) => 
      * Helper to initiate a new License renewal with fixed parameters.
      */
     const initiateLicenseRenewal = useCallback(
-        withErrorHandling(`Initiate License Renewal`)(async (contractId: string, request: LicenseRenewRequest) => {
+        withErrorHandling('Initiate License Renewal')(async (contractId: string, request: LicenseRenewRequest) => {
             await renewLicense(contractId, request);
         }),
         [withErrorHandling, renewLicense]
@@ -130,7 +131,7 @@ export const LicenseProvider = ({ children }: { children: React.ReactNode }) => 
      * Helper to begin the License expiration process with a basic description.
      */
     const initiateLicenseExpiration = useCallback(
-        withErrorHandling(`Initiate License Expiration`)(async (contractId: string, description: string) => {
+        withErrorHandling('Initiate License Expiration')(async (contractId: string, description: string) => {
             const meta = {
                 data: { description: description.trim() },
             };

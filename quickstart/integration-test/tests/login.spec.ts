@@ -1,6 +1,6 @@
-import {test, expect, BrowserContext, Page} from '@playwright/test';
-import {PROVIDER_STORAGE, USER_STORAGE} from './global.ts';
+import {type BrowserContext, expect, type Page, test } from '@playwright/test';
 import {promises as fs} from 'fs';
+import {PROVIDER_STORAGE, USER_STORAGE} from './global.ts';
 
 // Reused runtime values
 const APP_PROVIDER_LOGIN_URL = 'http://app-provider.localhost:3000/login';

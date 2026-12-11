@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: 0BSD
 
 import { test } from '../fixtures/workflow';
-import { Status as InstallStatus, Button as InstallButton } from "../pages/sections/appInstalls.tab";
-import { Button as LicenseButton } from "../pages/sections/licenses/licenses.tab";
+import { Button as InstallButton, Status as InstallStatus } from "../pages/sections/appInstalls.tab";
 import { Button as ArchiveModalButton } from "../pages/sections/licenses/archive.modal";
-import { Button as RenewalsModalButton, Link as RenewalsModalLink, Status as RenewalsModalStatus } from "../pages/sections/licenses/renewals/renewals.modal";
+import { Button as LicenseButton } from "../pages/sections/licenses/licenses.tab";
 import { Button as IssueRenewalModalButton } from "../pages/sections/licenses/renewals/issueRenewal.modal";
+import { Button as RenewalsModalButton, Link as RenewalsModalLink, Status as RenewalsModalStatus } from "../pages/sections/licenses/renewals/renewals.modal";
 
 
 test.describe('AppInstall and Licensing workflow', () => {
@@ -86,7 +86,7 @@ test.describe('AppInstall and Licensing workflow', () => {
   });
 
   test('AppUser can see created licenses', async ({ requestTag, provider, user }) => {
-    let licenseIds: string[] = [];
+    const licenseIds: string[] = [];
     await provider.installs.goto();
     await provider.installs.withRowMatching(requestTag, async () => {
       await provider.installs.clickButton(InstallButton.Accept);
@@ -106,7 +106,7 @@ test.describe('AppInstall and Licensing workflow', () => {
   });
 
   test('AppProvider can archive a license', async ({ requestTag, provider }) => {
-    let licenseIds: string[] = [];
+    const licenseIds: string[] = [];
     await provider.installs.goto();
     await provider.installs.withRowMatching(requestTag, async () => {
       await provider.installs.clickButton(InstallButton.Accept);

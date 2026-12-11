@@ -1,6 +1,6 @@
-import {ConfigEnv, defineConfig, Plugin, loadEnv} from 'vite'
-import react from '@vitejs/plugin-react'
 import ViteYaml from '@modyfi/vite-plugin-yaml'
+import react from '@vitejs/plugin-react'
+import {type ConfigEnv, defineConfig, loadEnv, type Plugin } from 'vite'
 
 
 function printWelcomeMessage(): Plugin {

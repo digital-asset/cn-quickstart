@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React from 'react';
+import type React from 'react';
 import { useToast } from '../stores/toastStore';
 
 const ToastNotification: React.FC = () => {
@@ -33,7 +33,7 @@ const ToastNotification: React.FC = () => {
                         className="btn-close"
                         onClick={hideError}
                         aria-label="Close"
-                    ></button>
+                    />
                 </div>
                 <div className="toast-body">{message}</div>
             </div>

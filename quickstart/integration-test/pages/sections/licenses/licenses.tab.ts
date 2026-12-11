@@ -1,4 +1,4 @@
-import {expect, type Page, type Locator} from '@playwright/test';
+import {expect, type Locator, type Page } from '@playwright/test';
 import RowOps from '../../../utils/rowOps';
 import ArchiveModal from './archive.modal';
 import RenewalsModal from './renewals/renewals.modal';

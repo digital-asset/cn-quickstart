@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import { expect, type Page, type Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { TENANTS_URL } from '../../tests/global.ts';
 
 
@@ -37,7 +37,6 @@ export default class Tenants extends RowOps {
 
     async stubConfirmAlwaysTrue(): Promise<void> {
         await this.page.addInitScript(() => {
-            // @ts-ignore
             window.confirm = () => true;
         });
     }
