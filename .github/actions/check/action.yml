@@ -1,0 +1,14 @@
+# Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
+# SPDX-License-Identifier: 0BSD
+
+name: Biome checks
+description: >-
+  Checks linting, formatting and import sorting across the TypeScript workspace.
+
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup/pnpm
+    - name: Check linting, formatting and import sorting
+      shell: bash
+      run: pnpm check
