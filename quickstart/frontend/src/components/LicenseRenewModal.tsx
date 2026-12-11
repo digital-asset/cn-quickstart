@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
-import Modal from './Modal.tsx';
-import DurationInput from './DurationInput';
 import type { License, LicenseRenewRequest } from '../openapi';
-import { formatDateTime } from '../utils/format';
 import { toISO_8601 } from '../utils/duration';
+import { formatDateTime } from '../utils/format';
+import DurationInput from './DurationInput';
+import Modal from './Modal.tsx';
 
 type RenewData = {
   extension: string;
@@ -51,7 +51,7 @@ export default function LicenseRenewModal({
       description: renewData.description.trim()
     };
     setRenewData(defaultData);
-    onIssueRenewal(request);
+    void onIssueRenewal(request);
   };
 
   return (

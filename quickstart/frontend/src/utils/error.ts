@@ -1,8 +1,8 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import type { ErrorResponse } from "../openapi.d.ts";
 import type { AxiosError } from 'axios';
+import type { ErrorResponse } from "../openapi.d.ts";
 import { useToast } from '../stores/toastStore';
 
 
@@ -30,6 +30,7 @@ function extractError(err: unknown): { status?: number; message?: string } {
 }
 
 export function withErrorHandling(action: string) {
+    // biome-ignore lint/correctness/useHookAtTopLevel: Existing store providers call this wrapper during render.
     const toast = useToast();
 
     function wrap<T extends (...args: any[]) => Promise<any>>(

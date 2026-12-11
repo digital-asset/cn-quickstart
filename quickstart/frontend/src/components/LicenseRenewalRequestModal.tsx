@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import Modal from './Modal.tsx';
-import type { License, LicenseRenewalRequest, LicenseRenewRequest } from '../openapi';
 import LicenseRenewModal from '../components/LicenseRenewModal.tsx';
+import type { License, LicenseRenewalRequest, LicenseRenewRequest } from '../openapi';
+import Modal from './Modal.tsx';
 
 type Props = {
   show: boolean;
@@ -52,7 +52,7 @@ export default function LicenseRenewalRequestModal({
 
   function handleIssueRenewal(request: LicenseRenewRequest) {
     setShowNewModal(false);
-    onIssueRenewal(request);
+    void onIssueRenewal(request);
   }
 
   function handleClose() {
@@ -88,7 +88,7 @@ export default function LicenseRenewalRequestModal({
 
       <br />
       {isAdmin && (
-        <button
+        <button type="button"
           className="btn btn-success btn-issue-renewal"
           onClick={() => setShowNewModal(true)}
         >
@@ -133,7 +133,7 @@ export default function LicenseRenewalRequestModal({
                   <td className="ellipsis-cell">{makeStatus(renewal)}</td>
                   <td className="renewals-actions">
                     {isAdmin && !renewal.settleDeadlinePassed && renewal.allocationCid && license && (
-                      <button
+                      <button type="button"
                         className="btn btn-success btn-complete-renewal"
                         onClick={() =>
                           onCompleteRenewal(
@@ -147,17 +147,17 @@ export default function LicenseRenewalRequestModal({
                       </button>
                     )}
                     {isAdmin && renewal && (
-                      <button
+                      <button type="button"
                         className="btn btn-danger btn-withdraw"
                         onClick={() => {
-                          onWithdraw(renewal.contractId);
+                          void onWithdraw(renewal.contractId);
                         }}
                       >
                         Withdraw
                       </button>
                     )}
                     {!isAdmin && !renewal.settleDeadlinePassed && !renewal.allocationCid && (
-                      <>Please accept the allocation request in your <a href={`${userWallet}/allocations`} target='_blank'>wallet</a>.</>
+                      <>Please accept the allocation request in your <a href={`${userWallet}/allocations`} target='_blank' rel="noopener">wallet</a>.</>
                     )}
                   </td>
                 </tr>

@@ -1,11 +1,12 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
-import { useToast } from './toastStore';
-import api from '../api';
+import type React from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import api from '../api';
 import type { AuthenticatedUser, Client } from "../openapi.d.ts";
+import { useToast } from './toastStore';
 
 interface UserContextType {
     user: AuthenticatedUser | null;
@@ -60,7 +61,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
             });
             if (response.ok) {
                 clearUser();
-                navigate('/');
+                void navigate('/');
             } else {
                 toast.displayError('Error logging out');
             }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import Modal from './Modal.tsx';
 import type { License } from '../openapi';
+import Modal from './Modal.tsx';
 
 type Props = {
   show: boolean;
@@ -43,7 +43,7 @@ export default function LicenseArchiveModal({
     >
       <div className="mb-4">
         <div><strong>License Contract ID:</strong> {license?.contractId.substring(0, 24)}...</div>
-        <br></br>
+        <br />
         <div className="d-flex align-items-center mb-2 flex-nowrap">
           <label htmlFor="expire-description" className="me-2 mb-0 flex-shrink-0">Description:</label>
           <input

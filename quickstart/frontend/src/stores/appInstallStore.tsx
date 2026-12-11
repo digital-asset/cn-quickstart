@@ -1,23 +1,24 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import type React from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 import api from '../api';
-import { generateCommandId } from '../utils/commandId';
-import { useToast } from './toastStore';
 import type {
     AppInstall as ApiAppInstall,
     AppInstallRequest as ApiAppInstallRequest,
-    AppInstallRequestAccept,
-    AppInstallRequestReject,
+    AppInstallCancel,
     AppInstallCreateLicenseRequest,
     AppInstallCreateLicenseResult,
-    AppInstallCancel,
+    AppInstallRequestAccept,
+    AppInstallRequestReject,
     Client,
     Metadata,
 } from '../openapi.d.ts';
-import { AppInstallUnified } from '../types';
+import type { AppInstallUnified } from '../types';
+import { generateCommandId } from '../utils/commandId';
 import { withErrorHandling } from "../utils/error";
+import { useToast } from './toastStore';
 
 interface AppInstallState {
     unifiedInstalls: AppInstallUnified[];
@@ -38,7 +39,7 @@ export const AppInstallProvider = ({ children }: { children: React.ReactNode }) 
     const toast = useToast();
 
     const fetchAll = useCallback(
-        withErrorHandling(`Fetching AppInstall data`)(async () => {
+        withErrorHandling('Fetching AppInstall data')(async () => {
             const client: Client = await api.getClient();
             const requestsResponse = await client.listAppInstallRequests();
             const requests: ApiAppInstallRequest[] = requestsResponse.data;
@@ -66,7 +67,7 @@ export const AppInstallProvider = ({ children }: { children: React.ReactNode }) 
         }), [withErrorHandling, setUnifiedInstalls, toast]);
 
     const accept = useCallback(
-        withErrorHandling(`Accepting AppInstallRequest`)(async (contractId: string, installMeta: Metadata, meta: Metadata) => {
+        withErrorHandling('Accepting AppInstallRequest')(async (contractId: string, installMeta: Metadata, meta: Metadata) => {
             const client: Client = await api.getClient();
             const commandId = generateCommandId();
             await client.acceptAppInstallRequest(
@@ -80,7 +81,7 @@ export const AppInstallProvider = ({ children }: { children: React.ReactNode }) 
     );
 
     const reject = useCallback(
-        withErrorHandling(`Rejecting AppInstallRequest`)(async (contractId: string, meta: Metadata) => {
+        withErrorHandling('Rejecting AppInstallRequest')(async (contractId: string, meta: Metadata) => {
             const client: Client = await api.getClient();
             const commandId = generateCommandId();
             await client.rejectAppInstallRequest(
@@ -94,7 +95,7 @@ export const AppInstallProvider = ({ children }: { children: React.ReactNode }) 
     );
 
     const cancelInstall = useCallback(
-        withErrorHandling(`Canceling AppInstall`)(async (contractId: string, meta: Metadata) => {
+        withErrorHandling('Canceling AppInstall')(async (contractId: string, meta: Metadata) => {
             const client: Client = await api.getClient();
             const commandId = generateCommandId();
             await client.cancelAppInstall(
@@ -108,7 +109,7 @@ export const AppInstallProvider = ({ children }: { children: React.ReactNode }) 
     );
 
     const createLicense = useCallback(
-        withErrorHandling(`Creating License from AppInstall`)(async (contractId: string, meta: Metadata) => {
+        withErrorHandling('Creating License from AppInstall')(async (contractId: string, meta: Metadata) => {
             const client: Client = await api.getClient();
             const body: AppInstallCreateLicenseRequest = { params: { meta } };
             const commandId = generateCommandId();

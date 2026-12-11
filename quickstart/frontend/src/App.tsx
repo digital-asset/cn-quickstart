@@ -1,21 +1,21 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React from 'react';
+import type React from 'react';
 import './App.css';
-import { Routes, Route } from 'react-router-dom';
-import { ToastProvider } from './stores/toastStore';
-import HomeView from './views/HomeView';
-import TenantRegistrationView from './views/TenantRegistrationView.tsx';
-import LoginView from './views/LoginView';
-import { UserProvider } from './stores/userStore';
+import { Route, Routes } from 'react-router-dom';
 import Header from './components/Header';
 import ToastNotification from './components/ToastNotification';
-import AppInstallsView from "./views/AppInstallsView.tsx";
-import LicensesView from './views/LicensesView';
-import { LicenseProvider } from './stores/licenseStore';
 import { AppInstallProvider } from "./stores/appInstallStore.tsx";
+import { LicenseProvider } from './stores/licenseStore';
 import { TenantRegistrationProvider } from "./stores/tenantRegistrationStore.tsx";
+import { ToastProvider } from './stores/toastStore';
+import { UserProvider } from './stores/userStore';
+import AppInstallsView from "./views/AppInstallsView.tsx";
+import HomeView from './views/HomeView';
+import LicensesView from './views/LicensesView';
+import LoginView from './views/LoginView';
+import TenantRegistrationView from './views/TenantRegistrationView.tsx';
 
 const App: React.FC = () => {
     const AppProviders = composeProviders(

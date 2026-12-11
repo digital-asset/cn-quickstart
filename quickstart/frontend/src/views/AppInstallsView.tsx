@@ -1,7 +1,8 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React, { useEffect } from 'react';
+import type React from 'react';
+import { useEffect } from 'react';
 import { useAppInstallStore } from '../stores/appInstallStore';
 import { useUserStore } from '../stores/userStore';
 import type { AppInstallUnified } from '../types';
@@ -72,14 +73,14 @@ const AppInstallsView: React.FC = () => {
                     user?.isAdmin ? (
                       <div className="btn-group" role="group">
                         {unifiedInstalls.findIndex((i) => i.status === 'INSTALL' && i.user === item.user) === -1 && (
-                          <button
+                          <button type="button"
                             className="btn btn-success btn-accept-install"
                             onClick={() => accept(item.contractId, item.meta, {})}
                           >
                             Accept
                           </button>
                         )}
-                        <button
+                        <button type="button"
                           className="btn btn-warning btn-reject-install"
                           onClick={() => reject(item.contractId, {})}
                         >
@@ -89,14 +90,14 @@ const AppInstallsView: React.FC = () => {
                     ) : null
                   ) : (
                     <div className="btn-group" role="group">
-                      <button
+                      <button type="button"
                         className="btn btn-danger btn-cancel-install"
                         onClick={() => cancelInstall(item.contractId, {})}
                       >
                         Cancel
                       </button>
                       {user?.isAdmin && (
-                        <button
+                        <button type="button"
                           className="btn btn-success btn-create-license"
                           onClick={() => createLicense(item.contractId, {})}
                         >

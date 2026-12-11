@@ -23,7 +23,7 @@ const Header: React.FC = () => {
                             aria-expanded="false"
                             aria-label="Toggle navigation"
                         >
-                            <span className="navbar-toggler-icon"></span>
+                            <span className="navbar-toggler-icon" />
                         </button>
                     </div>
                     <div className="collapse navbar-collapse" id="navbarNav">
@@ -97,7 +97,7 @@ const UserSection: React.FC = () => {
                 </span>
             </li>
             <li className="nav-item">
-                <button className="nav-link btn btn-link" onClick={logout}>
+                <button type="button" className="nav-link btn btn-link" onClick={logout}>
                     Logout
                 </button>
             </li>

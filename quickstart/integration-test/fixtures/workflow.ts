@@ -1,7 +1,7 @@
 import {test as base} from '@playwright/test';
-import AppUserSetup from '../utils/appUserSetup';
 import QS from '../pages/qs.page';
 import {PROVIDER_STORAGE} from '../tests/global';
+import AppUserSetup from '../utils/appUserSetup';
 import {Keycloak} from '../utils/keycloak';
 
 type Fixtures = {
@@ -15,11 +15,13 @@ type Fixtures = {
 
 export * from '@playwright/test';
 export const test = base.extend<Fixtures>({
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright rejects a named first parameter.
   keycloak: async ({}, use) => {
     const kc = await new Keycloak();
     await kc.init();
     await use(kc);
   },
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright rejects a named first parameter.
   tagProvider: async ({}, use) => {
     const tag = new TagProvider();
     console.log(`Using test tag: ${tag.base}`);
@@ -61,7 +63,7 @@ export const test = base.extend<Fixtures>({
 });
 
 export default class TagProvider {
-  counter: number = 0;
+  counter = 0;
   base: string = 'test-' + Date.now() + "-" + process.env.TEST_WORKER_INDEX;
 
   next(): string {

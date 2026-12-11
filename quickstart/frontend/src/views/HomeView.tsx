@@ -1,9 +1,10 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React, { useEffect } from 'react';
-import { useUserStore } from '../stores/userStore';
+import type React from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useUserStore } from '../stores/userStore';
 
 const HomeView: React.FC = () => {
     const { user, loading } = useUserStore();
@@ -11,7 +12,7 @@ const HomeView: React.FC = () => {
 
     useEffect(() => {
         if (!loading && user === null) {
-            navigate('/login');
+            void navigate('/login');
         }
     }, [user, loading, navigate]);
 

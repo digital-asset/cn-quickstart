@@ -1,9 +1,9 @@
 import type {APIRequestContext} from '@playwright/test';
-import TagProvider from '../fixtures/workflow';
 import {execFileSync} from 'child_process';
 import {resolve} from 'path';
-import {Keycloak} from './keycloak';
-import {createParty, createUser as createLedgerUser, grantRights} from './ledger';
+import type TagProvider from '../fixtures/workflow';
+import type {Keycloak} from './keycloak';
+import {createUser as createLedgerUser, createParty, grantRights} from './ledger';
 
 
 export default class AppUserSetup {
@@ -57,7 +57,7 @@ export default class AppUserSetup {
       TEST_APP_USER_PARTY: this.partyId
     };
 
-    console.log(`Run create-app-install-request shell script.`);
+    console.log('Run create-app-install-request shell script.');
 
     const timeoutMs = Number(process.env.CREATE_APP_INSTALL_REQUEST_TIMEOUT_MS) || 1 * 30 * 1000; // default 30 seconds
     execFileSync('make', ['--no-print-directory', 'create-app-install-request'], {
