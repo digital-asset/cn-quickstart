@@ -42,7 +42,7 @@ export default function DurationInput({
   }
 
   // choose unit: use parsed value if valid, otherwise first entry key or 'd'
-  const unit = m ? m[2] : (unitOptions[0] ? unitOptions[0][0] : 'd');
+  const unit = m ? m[2] : unitOptions[0] ? unitOptions[0][0] : 'd';
 
   return (
     <>
@@ -68,7 +68,10 @@ export default function DurationInput({
         style={{ width: '120px', ...(selectStyle || {}) }}
       >
         {unitOptions.map(([key, label]) => (
-          <option key={key} value={key}>
+          <option
+            key={key}
+            value={key}
+          >
             {label}
           </option>
         ))}
@@ -76,4 +79,3 @@ export default function DurationInput({
     </>
   );
 }
-

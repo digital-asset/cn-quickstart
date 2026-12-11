@@ -7,24 +7,24 @@ import { useNavigate } from 'react-router-dom';
 import { useUserStore } from '../stores/userStore';
 
 const HomeView: React.FC = () => {
-    const { user, loading } = useUserStore();
-    const navigate = useNavigate();
+  const { user, loading } = useUserStore();
+  const navigate = useNavigate();
 
-    useEffect(() => {
-        if (!loading && user === null) {
-            void navigate('/login');
-        }
-    }, [user, loading, navigate]);
-
-    if (loading) {
-        return null;
+  useEffect(() => {
+    if (!loading && user === null) {
+      void navigate('/login');
     }
+  }, [user, loading, navigate]);
 
-    return (
-        <main>
-            <h1>Home</h1>
-        </main>
-    );
+  if (loading) {
+    return null;
+  }
+
+  return (
+    <main>
+      <h1>Home</h1>
+    </main>
+  );
 };
 
 export default HomeView;
