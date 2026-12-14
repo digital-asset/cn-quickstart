@@ -15,16 +15,20 @@ export default function LicenseArchiveModal({
   onArchive,
 }: Props) {
   const [expireDescription, setExpireDescription] = useState('');
+  const [isArchiving, setIsArchiving] = useState(false);
 
   return (
     <Modal
       title="Archive License"
       onClose={onClose}
       onConfirm={() => {
-        if (expireDescription.trim()) onArchive(expireDescription);
+        if (!expireDescription.trim()) return;
+        setIsArchiving(true);
+        onArchive(expireDescription);
       }}
       confirmVariant="danger"
       confirmButtonLabel="Archive"
+      confirmButtonDisabled={isArchiving}
     >
       <div className="flex flex-col gap-4">
         <div>
