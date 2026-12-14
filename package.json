@@ -2,6 +2,8 @@
   "private": true,
   "packageManager": "pnpm@12.25.1",
   "scripts": {
+    "build": "pnpm --recursive --no-bail run build",
+    "test:unit": "pnpm --recursive --no-bail run test:unit",
     "typecheck": "pnpm --recursive --no-bail run typecheck",
     "check": "biome check .",
     "check:fix": "biome check --write .",

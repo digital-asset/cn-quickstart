@@ -46,7 +46,7 @@ jobs:
     outputs:
       daml: ${{ steps.resolve.outputs.daml }}
       docs: ${{ steps.resolve.outputs.docs }}
-      frontend: ${{ steps.resolve.outputs.frontend }}
+      workspace: ${{ steps.resolve.outputs.workspace }}
       biome: ${{ steps.resolve.outputs.biome }}
       typecheck: ${{ steps.resolve.outputs.typecheck }}
       nix-pnpm: ${{ steps.resolve.outputs.nix-pnpm }}
@@ -75,7 +75,8 @@ jobs:
               - 'sdk/**'
               - '.github/actions/docs/**'
               - '.github/workflows/ci.yml'
-            frontend: &frontend
+            workspace: &workspace
+              - 'quickstart/backend-ts/**'
               - 'quickstart/frontend/**'
               - 'quickstart/common/openapi.yaml'
               - 'package.json'
@@ -84,15 +85,15 @@ jobs:
               - '.nvmrc'
               - 'tsconfig.base.json'
               - '.github/actions/setup/pnpm/**'
-              - '.github/actions/frontend-build/**'
+              - '.github/actions/workspace-build/**'
               - '.github/workflows/ci.yml'
             biome:
-              - *frontend
+              - *workspace
               - 'quickstart/integration-test/**'
               - 'biome.json'
               - '.github/actions/check/**'
             typecheck:
-              - *frontend
+              - *workspace
               - 'quickstart/integration-test/**'
               - '.github/actions/typecheck/**'
             nix-pnpm:
@@ -105,7 +106,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           DAML: ${{ steps.filter.outputs.daml }}
           DOCS: ${{ steps.filter.outputs.docs }}
-          FRONTEND: ${{ steps.filter.outputs.frontend }}
+          WORKSPACE: ${{ steps.filter.outputs.workspace }}
           BIOME: ${{ steps.filter.outputs.biome }}
           TYPECHECK: ${{ steps.filter.outputs.typecheck }}
           NIX_PNPM: ${{ steps.filter.outputs.nix-pnpm }}
@@ -114,7 +115,7 @@ jobs:
             {
               echo "daml=true"
               echo "docs=true"
-              echo "frontend=true"
+              echo "workspace=true"
               echo "biome=true"
               echo "typecheck=true"
               echo "nix-pnpm=true"
@@ -123,7 +124,7 @@ jobs:
             {
               echo "daml=${DAML}"
               echo "docs=${DOCS}"
-              echo "frontend=${FRONTEND}"
+              echo "workspace=${WORKSPACE}"
               echo "biome=${BIOME}"
               echo "typecheck=${TYPECHECK}"
               echo "nix-pnpm=${NIX_PNPM}"
@@ -150,15 +151,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/docs/preview
 
-  frontend-build:
-    name: Frontend build
+  workspace-build:
+    name: Workspace build and unit tests
     needs: [changes]
-    if: needs.changes.outputs.frontend == 'true'
+    if: needs.changes.outputs.workspace == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/frontend-build
+      - uses: ./.github/actions/workspace-build
 
   biome:
     name: Biome checks
@@ -211,7 +212,8 @@ jobs:
 
   ci-ok:
     name: All checks
-    needs: [changes, daml, docs, frontend-build, biome, typecheck, nix-pnpm, integration-test]
+    needs:
+      [changes, daml, docs, workspace-build, biome, typecheck, nix-pnpm, integration-test]
     if: always()
     runs-on: ubuntu-latest
     steps:
