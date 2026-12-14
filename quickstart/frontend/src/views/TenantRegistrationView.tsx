@@ -14,6 +14,15 @@ import { Field } from '../components/Form';
 import { Page } from '../components/Page';
 import { Table, Td, Th } from '../components/Table';
 
+const EMPTY_FORM = {
+    tenantId: '',
+    partyId: '',
+    clientId: '',
+    issuerUrl: '',
+    walletUrl: '',
+    users: '',
+}
+
 const TenantRegistrationView: React.FC = () => {
     const {
         registrations,
@@ -22,14 +31,7 @@ const TenantRegistrationView: React.FC = () => {
         deleteTenantRegistration,
     } = useTenantRegistrationStore()
 
-    const [formData, setFormData] = useState<TenantRegistrationRequest>({
-        tenantId: '',
-        partyId: '',
-        clientId: '',
-        issuerUrl: '',
-        walletUrl: '',
-        users: []
-    })
+    const [formData, setFormData] = useState(EMPTY_FORM)
 
     const toast = useToast();
     const [featureFlags, setFeatureFlags] = useState<FeatureFlags | null>(null);
@@ -53,24 +55,24 @@ const TenantRegistrationView: React.FC = () => {
         const { name, value } = e.target
         setFormData((prev) => ({
             ...prev,
-            [name]: name === 'users' ? value.split(',').map(user => user.trim()) : value,
+            [name]: value,
         }))
     }
 
     // Validation driven by feature flags
-    const validate = (): string | null => {
-        const t = formData.tenantId.trim()
-        const p = formData.partyId.trim()
+    const validate = (request: TenantRegistrationRequest): string | null => {
+        const t = request.tenantId.trim()
+        const p = request.partyId.trim()
         if (!t) return 'Tenant ID is required'
         if (!p) return 'Party ID is required'
 
         if (featureFlags?.authMode === 'oauth2') {
-            if (!formData.clientId?.trim()) return 'Client ID is required (OAuth2)'
-            if (!formData.issuerUrl?.trim()) return 'Issuer URL is required (OAuth2)'
+            if (!request.clientId?.trim()) return 'Client ID is required (OAuth2)'
+            if (!request.issuerUrl?.trim()) return 'Issuer URL is required (OAuth2)'
         }
 
         if (featureFlags?.authMode === 'shared-secret') {
-            if (!formData.users || formData.users.length === 0) {
+            if (!request.users || request.users.length === 0) {
                 return 'At least one user is required (Shared Secret)'
             }
         }
@@ -79,20 +81,17 @@ const TenantRegistrationView: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        const error = validate()
+        const request: TenantRegistrationRequest = {
+            ...formData,
+            users: formData.users.split(',').map((user) => user.trim()).filter(Boolean),
+        }
+        const error = validate(request)
         if (error) {
             toast.displayError(error)
             return
         }
-        await createTenantRegistration(formData)
-        setFormData({
-            tenantId: '',
-            partyId: '',
-            clientId: '',
-            issuerUrl: '',
-            walletUrl: '',
-            users: []
-        })
+        const created = await createTenantRegistration(request)
+        if (created) setFormData(EMPTY_FORM)
     }
 
     const handleDelete = async (tenantId: string) => {
@@ -149,7 +148,7 @@ const TenantRegistrationView: React.FC = () => {
                     <Field
                         label="Users (comma-separated):"
                         name="users"
-                        value={Array.isArray(formData.users) ? formData.users.join(', ') : (formData.users ?? '')}
+                        value={formData.users}
                         onChange={handleChange}
                     />
                 )}
@@ -194,7 +193,7 @@ const TenantRegistrationView: React.FC = () => {
                                 )}
                                 <Td truncate>{registration.walletUrl}</Td>
                                 {featureFlags?.authMode === 'shared-secret' && (
-                                    <Td truncate>{registration.users}</Td>
+                                    <Td truncate>{registration.users?.join(', ')}</Td>
                                 )}
                                 <Td>
                                     <Button

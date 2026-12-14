@@ -18,7 +18,8 @@ interface TenantRegistrationState {
 
 interface TenantRegistrationContextType extends TenantRegistrationState {
     fetchTenantRegistrations: () => Promise<void>
-    createTenantRegistration: (registration: TenantRegistrationRequest) => Promise<void>
+    /** Resolves to `true` only when the backend accepted the registration. */
+    createTenantRegistration: (registration: TenantRegistrationRequest) => Promise<boolean | void>
     deleteTenantRegistration: (tenantId: string) => Promise<void>
     setRegistrations: React.Dispatch<React.SetStateAction<TenantRegistration[]>>
 }
@@ -54,9 +55,7 @@ export const TenantRegistrationProvider = ({
             const created = (response as any)?.data as TenantRegistration | undefined;
             if (created?.tenantId) {
                 setRegistrations(prev => {
-                    if (prev.some(reg =>
-                        reg.tenantId === created.tenantId ||
-                        reg.clientId === created.clientId)) return prev;
+                    if (prev.some(reg => reg.tenantId === created.tenantId)) return prev;
                     return [...prev, created];
                 });
             } else {
@@ -65,6 +64,7 @@ export const TenantRegistrationProvider = ({
                 setRegistrations(list.data);
             }
             toast.displaySuccess('Tenant registration created')
+            return true
         }),
         [withErrorHandling, setRegistrations, toast]
     )
