@@ -89,11 +89,11 @@ export default function LicenseRenewalRequestModal({
             <tr>
               <Th style={{ width: '90px' }}>Renewal Contract ID</Th>
               <Th style={{ width: '90px' }}>Request Id</Th>
-              <Th style={{ width: '100px' }}>Requested At</Th>
+              <Th style={{ width: '110px' }}>Requested At</Th>
               <Th style={{ width: '90px' }}>Extension</Th>
               <Th style={{ width: '60px' }}>Fee</Th>
-              <Th style={{ width: '100px' }}>Prepare Until</Th>
-              <Th style={{ width: '100px' }}>Settle Before</Th>
+              <Th style={{ width: '110px' }}>Prepare Until</Th>
+              <Th style={{ width: '110px' }}>Settle Before</Th>
               <Th style={{ width: '100px' }}>Description</Th>
               <Th style={{ width: '150px' }}>Status</Th>
               <Th style={{ width: '190px' }}>Actions</Th>
@@ -114,7 +114,7 @@ export default function LicenseRenewalRequestModal({
                 >
                   {renewal.requestId}
                 </Td>
-                <Td truncate>{formatDateTime(renewal.requestedAt)}</Td>
+                <Td>{formatDateTime(renewal.requestedAt)}</Td>
                 <Td truncate>{renewal.licenseExtensionDuration}</Td>
                 <Td truncate>{renewal.licenseFeeAmount}</Td>
                 <Td>
