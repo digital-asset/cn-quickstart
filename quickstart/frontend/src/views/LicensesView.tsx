@@ -6,12 +6,15 @@ import { useLicenseStore } from '../stores/licenseStore';
 import { useUserStore } from '../stores/userStore';
 import LicenseRenewalRequestModal from '../components/LicenseRenewalRequestModal.tsx';
 import LicenseArchiveModal from '../components/LicenseExpireModal.tsx';
+import { Button } from '../components/Button';
+import { DeadlineDate } from '../components/DeadlineDate';
+import { Page } from '../components/Page';
+import { Table, Td, Th } from '../components/Table';
 import { formatDateTime } from '../utils/format';
 
-import type {
-  License,
-  LicenseRenewRequest,
-} from '../openapi.d.ts';
+import type { LicenseRenewRequest } from '../openapi.d.ts';
+
+type OpenDialog = { kind: 'renewals' | 'archive'; licenseId: string };
 
 const LicensesView: React.FC = () => {
   const {
@@ -27,10 +30,9 @@ const LicensesView: React.FC = () => {
   const isAdmin = !!user?.isAdmin;
   const userWallet = user?.walletUrl || 'http://wallet.localhost:2000';
 
-  const [selectedLicenseId, setSelectedLicenseId] = useState<string | null>(null);
-  const [selectedLicense, setSelectedLicense] = useState<License | null>(null);
-  const [showArchiveModal, setShowArchiveModal] = useState(false);
-  const [showRenewalModal, setShowRenewalModal] = useState(false);
+  const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const selectedLicense = licenses.find((l) => l.contractId === dialog?.licenseId);
+  const closeDialog = () => setDialog(null);
 
   useEffect(() => {
     fetchUser();
@@ -41,140 +43,114 @@ const LicensesView: React.FC = () => {
     return () => clearInterval(intervalId);
   }, [fetchUser, fetchLicenses]);
 
-  useEffect(() => {
-    if (!selectedLicenseId) {
-      setSelectedLicense(null);
-      return;
-    }
-    setSelectedLicense(licenses.find(l => l.contractId === selectedLicenseId) ?? null);
-  }, [licenses, selectedLicenseId]);
-
-  const openArchiveModal = (licenseId: string) => {
-    setShowArchiveModal(true);
-    setSelectedLicenseId(licenseId);
+  // The user can open another dialog before a request ends, so a handler changes only its own dialog.
+  const handleArchive = async (description: string) => {
+    if (!dialog) return;
+    await initiateLicenseExpiration(dialog.licenseId, description);
+    setDialog((open) => (open === dialog ? null : open));
   };
 
-  const handleArchive = async (description?: string) => {
-    if (!selectedLicenseId) return;
-    await initiateLicenseExpiration(selectedLicenseId, description!);
-    setShowArchiveModal(false);
-    setSelectedLicenseId(null);
-    await fetchLicenses();
-  };
-
-  const closeArchiveModal = () => {
-    setShowArchiveModal(false);
-    setSelectedLicenseId(null);
-  };
-
-  const openRenewalModal = (licenseId: string) => {
-    setShowRenewalModal(true);
-    setSelectedLicenseId(licenseId);
-  };
-
-  const handleCompleteRenewal = async (renewalContractId: string, renewalRequestContractId: string, allocationContractId: string) => {
-    const result = await completeLicenseRenewal(renewalContractId, renewalRequestContractId, allocationContractId);
+  const handleCompleteRenewal = async (licenseContractId: string, renewalRequestContractId: string, allocationContractId: string) => {
+    const result = await completeLicenseRenewal(licenseContractId, renewalRequestContractId, allocationContractId);
     if (result) {
-      setSelectedLicenseId(result.licenseId!);
+      // A renewal replaces the license contract.
+      setDialog((open) => (open === dialog ? { kind: 'renewals', licenseId: result.licenseId! } : open));
     }
     await fetchLicenses();
   };
 
   const handleRenewalWithdraw = async (renewalContractId: string) => {
-    if (!selectedLicenseId) return;
     await withdrawLicenseRenewalRequest(renewalContractId);
     await fetchLicenses();
   };
 
-  const closeRenewalsModal = () => {
-    setShowRenewalModal(false);
-    setSelectedLicenseId(null);
-  };
-
   const handleRenew = async (request: LicenseRenewRequest) => {
-    if (!selectedLicenseId || !selectedLicense) return;
-    await initiateLicenseRenewal(selectedLicenseId, request);
+    if (!selectedLicense) return;
+    await initiateLicenseRenewal(selectedLicense.contractId, request);
     await fetchLicenses();
   };
 
 
   return (
-    <div>
-      <h2>Licenses</h2>
-      <table className="table table-fixed" id="licenses-table">
+    <Page title="Licenses">
+      <Table layout="fixed">
         <thead>
           <tr>
-            <th style={{ width: '220px' }}>License Contract ID</th>
-            {user?.isAdmin && (
-              <th style={{ width: '150px' }}>User</th>
-            )}
-            <th style={{ width: '200px' }}>Expires At</th>
-            <th style={{ width: '110px' }}>License #</th>
-            <th style={{ width: '100px' }}>Pending Renewals</th>
-            <th style={{ width: '100px' }}>Accepted Renewals</th>
-            <th style={{ width: '130px' }}>Status</th>
-            <th style={{ width: '300px' }}>Actions</th>
+            <Th style={{ width: '100px' }}>License Contract ID</Th>
+            {user?.isAdmin && <Th style={{ width: '120px' }}>User</Th>}
+            <Th style={{ width: '190px' }}>Expires At</Th>
+            <Th style={{ width: '70px' }}>License #</Th>
+            <Th style={{ width: '80px' }}>Pending Renewals</Th>
+            <Th style={{ width: '80px' }}>Accepted Renewals</Th>
+            <Th style={{ width: '80px' }}>Status</Th>
+            <Th style={{ width: '210px' }}>Actions</Th>
           </tr>
         </thead>
         <tbody>
-          {licenses.map((license) => {
-            return (
-              <tr key={license.contractId} className="license-row">
-                <td className="ellipsis-cell license-contract-id">{license.contractId}</td>
-                {user?.isAdmin && (
-                  <td className="ellipsis-cell license-user">{license.user}</td>
-                )}
-                <td className={`ellipsis-cell license-expires-at ${license.isExpired && 'deadline-passed'}`}>
-                  {formatDateTime(license.expiresAt)}
-                </td>
-                <td className="ellipsis-cell license-number">{license.licenseNum}</td>
-                <td className="ellipsis-cell">{license.renewalRequests?.filter(r => !r.allocationCid).length || 0}</td>
-                <td className="ellipsis-cell">{license.renewalRequests?.filter(r => r.allocationCid).length || 0}</td>
-                <td className="ellipsis-cell license-status">{license.isExpired ? 'EXPIRED' : 'ACTIVE'}</td>
-                <td className="license-actions">
+          {licenses.map((license) => (
+            <tr key={license.contractId}>
+              <Td truncate>{license.contractId}</Td>
+              {user?.isAdmin && <Td truncate>{license.user}</Td>}
+              <Td>
+                <DeadlineDate
+                  date={formatDateTime(license.expiresAt)}
+                  passed={license.isExpired}
+                />
+              </Td>
+              <Td truncate>{license.licenseNum}</Td>
+              <Td truncate>
+                {license.renewalRequests?.filter((r) => !r.allocationCid).length || 0}
+              </Td>
+              <Td truncate>
+                {license.renewalRequests?.filter((r) => r.allocationCid).length || 0}
+              </Td>
+              <Td truncate>{license.isExpired ? 'EXPIRED' : 'ACTIVE'}</Td>
+              <Td>
+                <div className="flex flex-wrap items-center gap-2">
                   {(isAdmin || (license.renewalRequests?.length ?? 0) > 0) && (
-                    <button
-                      className="btn btn-primary btn-actions-license"
-                      onClick={() => openRenewalModal(license.contractId)}
+                    <Button
+                      variant="primary"
+                      onClick={() => setDialog({ kind: 'renewals', licenseId: license.contractId })}
                     >
                       Renewals
-                    </button>
-                  )
-                  }
+                    </Button>
+                  )}
                   {license.expiresAt && license.isExpired && (
-                    <button
-                      className="btn btn-danger btn-expire-license"
-                      onClick={() => openArchiveModal(license.contractId)}
+                    <Button
+                      variant="danger"
+                      onClick={() => setDialog({ kind: 'archive', licenseId: license.contractId })}
                     >
                       Archive
-                    </button>
+                    </Button>
                   )}
-                </td>
-              </tr>
-            );
-          })}
+                </div>
+              </Td>
+            </tr>
+          ))}
         </tbody>
-      </table>
+      </Table>
 
-      <LicenseRenewalRequestModal
-        show={showRenewalModal && !!selectedLicense}
-        license={selectedLicense}
-        onClose={closeRenewalsModal}
-        isAdmin={isAdmin}
-        userWallet={userWallet}
-        onIssueRenewal={handleRenew}
-        onCompleteRenewal={handleCompleteRenewal}
-        onWithdraw={handleRenewalWithdraw}
-        formatDateTime={formatDateTime}
-      />
+      {dialog?.kind === 'renewals' && selectedLicense && (
+        <LicenseRenewalRequestModal
+          license={selectedLicense}
+          onClose={closeDialog}
+          isAdmin={isAdmin}
+          userWallet={userWallet}
+          onIssueRenewal={handleRenew}
+          onCompleteRenewal={handleCompleteRenewal}
+          onWithdraw={handleRenewalWithdraw}
+          formatDateTime={formatDateTime}
+        />
+      )}
 
-      <LicenseArchiveModal
-        show={showArchiveModal && !!selectedLicense}
-        license={selectedLicense}
-        onClose={closeArchiveModal}
-        onArchive={handleArchive}
-      />
-    </div>
+      {dialog?.kind === 'archive' && selectedLicense && (
+        <LicenseArchiveModal
+          license={selectedLicense}
+          onClose={closeDialog}
+          onArchive={handleArchive}
+        />
+      )}
+    </Page>
   );
 };
 

@@ -1,101 +1,93 @@
-import React, { useEffect } from 'react';
-import { createPortal } from 'react-dom';
+// Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
+// SPDX-License-Identifier: 0BSD
+
+import { type ReactNode, useId, useLayoutEffect, useRef } from 'react';
+import { Button, type ButtonVariant } from './Button';
+import { CloseButton } from './CloseButton';
+
+const DIALOG_WIDTH = {
+    lg: 'max-w-3xl',
+    xl: 'max-w-6xl',
+};
 
 type ModalProps = {
-    show: boolean;
-    title: React.ReactNode;
+    title: string;
+    /** Runs on Escape and on the close button. It has to unmount the dialog. */
     onClose: () => void;
+    /** Runs when the footer button is pressed. Without it, the footer button closes the dialog. */
     onConfirm?: () => void;
-    children?: React.ReactNode;            // body content
-    footer?: React.ReactNode;              // optional footer; default renders a Close button
-    size?: 'sm' | 'lg' | 'xl';             // Bootstrap sizes
-    centered?: boolean;                    // center vertically
-    backdrop?: 'static' | true | false;    // 'static' disables outside click to close
-    zIndexBase?: number;                   // base z-index for backdrop; modal = base+5
-    className?: string;                    // extra classes for the .modal container
-    dialogClassName?: string;              // extra classes for the .modal-dialog
-    contentClassName?: string;             // extra classes for the .modal-content
-    confirmButtonClassName?: string;       // extra classes for the confirm button
+    children?: ReactNode;
+    size?: keyof typeof DIALOG_WIDTH;
+    confirmVariant?: ButtonVariant;
     confirmButtonLabel?: string;
     confirmButtonDisabled?: boolean;
 };
 
+const toastRoot = document.getElementById('toast-root')!;
+
+/** Everything outside the topmost modal dialog is inert, so the notification has to be inside it. */
+function moveToastToTopDialog() {
+    const openDialogs = document.querySelectorAll('dialog[open]');
+    (openDialogs[openDialogs.length - 1] ?? document.body).append(toastRoot);
+}
+
+/** A modal dialog. It is open for as long as it is mounted. */
 export default function Modal({
-    show,
     title,
     onClose,
     onConfirm,
     children,
-    footer,
-    size,
-    centered = true,
-    backdrop = 'static',
-    zIndexBase = 1500,
-    className = '',
-    dialogClassName = '',
-    contentClassName = '',
-    confirmButtonClassName = '',
+    size = 'lg',
+    confirmVariant,
     confirmButtonLabel = 'Close',
-    confirmButtonDisabled = false
+    confirmButtonDisabled,
 }: ModalProps) {
-    useEffect(() => {
-        if (!show) return;
+    const titleId = useId();
+    const dialogRef = useRef<HTMLDialogElement>(null);
 
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' || e.key === 'Esc') {
-                onClose?.();
-            }
+    // `close()` gives focus back to the opener only while the dialog is in the page, and the cleanup
+    // of a layout effect runs before React removes it.
+    useLayoutEffect(() => {
+        const dialog = dialogRef.current!;
+        dialog.showModal();
+        // The browser focuses the close button, where a held Enter key would close the dialog again.
+        dialog.focus();
+        moveToastToTopDialog();
+        return () => {
+            dialog.close();
+            moveToastToTopDialog();
         };
+    }, []);
 
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [show, onClose]);
-
-    if (!show) return null;
-
-    const dialogClasses = [
-        'modal-dialog',
-        centered ? 'modal-dialog-centered' : '',
-        size ? `modal-${size}` : '',
-        dialogClassName,
-    ].filter(Boolean).join(' ');
-
-    const modalClasses = ['modal', 'show', 'd-block', className].filter(Boolean).join(' ');
-
-    const handleBackdropClick = backdrop === true ? onClose : undefined;
-
-    return createPortal(
-        <>
-            {backdrop !== false && (
-                <div
-                    className="modal-backdrop fade show"
-                    style={{ zIndex: zIndexBase }}
-                    onClick={handleBackdropClick}
-                />
-            )}
-            <div
-                className={modalClasses}
-                role="dialog"
-                aria-modal="true"
-                style={{ zIndex: zIndexBase + 5 }}
-            >
-                <div className={dialogClasses}  onClick={(e) => e.stopPropagation()}>
-                    <div className={['modal-content', contentClassName].filter(Boolean).join(' ')}>
-                        <div className="modal-header">
-                            <h5 className="modal-title">{title}</h5>
-                            <button type="button" className="btn-close" aria-label="Close" onClick={onClose} />
-                        </div>
-                        <div className="modal-body">{children}</div>
-                        <div className="modal-footer">
-                            {footer ?? <button className={`btn btn-secondary ${confirmButtonClassName}`} 
-                                            disabled={confirmButtonDisabled}
-                                            onClick={() => (onConfirm ? onConfirm() : onClose())}>{confirmButtonLabel}
-                                       </button>}
-                        </div>
-                    </div>
-                </div>
+    return (
+        <dialog
+            ref={dialogRef}
+            aria-labelledby={titleId}
+            onCancel={(event) => {
+                // React also sends the event of a nested dialog to this handler.
+                if (event.target === event.currentTarget) onClose();
+            }}
+            className={`m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] overscroll-contain rounded-xl bg-background text-foreground shadow-xl outline-hidden backdrop:bg-overlay ${DIALOG_WIDTH[size]}`}
+        >
+            <div className="flex items-center justify-between gap-4 border-b border-border px-6 py-4">
+                <h2
+                    id={titleId}
+                    className="text-lg font-semibold"
+                >
+                    {title}
+                </h2>
+                <CloseButton onClick={onClose} />
             </div>
-        </>,
-        document.body
+            <div className="px-6 py-5">{children}</div>
+            <div className="flex justify-end border-t border-border px-6 py-4">
+                <Button
+                    variant={confirmVariant}
+                    disabled={confirmButtonDisabled}
+                    onClick={onConfirm ?? onClose}
+                >
+                    {confirmButtonLabel}
+                </Button>
+            </div>
+        </dialog>
     );
 }

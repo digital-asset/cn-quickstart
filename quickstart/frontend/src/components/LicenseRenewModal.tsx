@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import Modal from './Modal.tsx';
 import DurationInput from './DurationInput';
+import { Input, Label } from './Form';
+import { OverdueMark } from './DeadlineDate';
 import type { License, LicenseRenewRequest } from '../openapi';
 import { formatDateTime } from '../utils/format';
 import { toISO_8601 } from '../utils/duration';
@@ -23,7 +25,7 @@ const defaultData: RenewData = {
 
 type Props = {
   show: boolean;
-  license: License | null;
+  license: License;
   onClose: () => void;
   onIssueRenewal: (request: LicenseRenewRequest) => Promise<void> | void;
 };
@@ -54,82 +56,66 @@ export default function LicenseRenewModal({
     onIssueRenewal(request);
   };
 
+  if (!show) return null;
+
   return (
     <Modal
-      show={show}
       title="Renew License"
       confirmButtonLabel="Issue License Renewal Request"
-      confirmButtonClassName='btn-success'
+      confirmVariant="primary"
       confirmButtonDisabled={!renewData.description.trim()}
       onClose={onClose}
       onConfirm={handleRenew}
-      backdrop="static"
       size="xl"
-      zIndexBase={2000}
     >
-      <div><strong>License Contract ID:</strong> {license?.contractId.substring(0, 24)}...</div>
-      <div className={`${license?.isExpired && 'deadline-passed'}`}><strong>Expires at:</strong> {formatDateTime(license?.expiresAt)}</div>
-
-      <br />
-
-      <div className="mb-4">
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '160px 1fr',
-            columnGap: '12px',
-            rowGap: '8px',
-            alignItems: 'center',
-          }}
-        >
-          <label className="text-end pe-2 mb-0">Extension:</label>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <DurationInput
-              units="dhm"
-              value={renewData.extension}
-              onChange={updateField('extension')}
-            />
-          </div>
-
-          <label className="text-end pe-2 mb-0">Fee:</label>
+      <div className="flex flex-col gap-6">
+        <div>
           <div>
-            <input
+            <strong>License Contract ID:</strong> {license.contractId.substring(0, 24)}...
+          </div>
+          <div>
+            <strong>Expires at:</strong> {formatDateTime(license.expiresAt)}
+            {license.isExpired && <OverdueMark />}
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-[10rem_1fr] sm:items-center">
+          <Label htmlFor="renew-extension">Extension:</Label>
+          <DurationInput
+            id="renew-extension"
+            units="dhm"
+            value={renewData.extension}
+            onChange={updateField('extension')}
+          />
+          <Label htmlFor="renew-fee">Fee:</Label>
+          <div className="w-30">
+            <Input
+              id="renew-fee"
               type="number"
               min={0}
-              className="form-control"
               value={renewData.feeAmount}
               onChange={(e) => updateField('feeAmount')(Number(e.target.value) || 0)}
-              style={{ width: '120px' }}
             />
           </div>
-
-          <label className="text-end pe-2 mb-0">Prepare in:</label>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <DurationInput
-              units="smhd"
-              value={renewData.prepareIn}
-              onChange={updateField('prepareIn')}
-            />
-          </div>
-
-          <label className="text-end pe-2 mb-0">Settle in:</label>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <DurationInput
-              units="smhd"
-              value={renewData.settleIn}
-              onChange={updateField('settleIn')}
-            />
-          </div>
-
-          <label className="text-end pe-2 mb-0">Description:</label>
-          <div>
-            <input
-              className="form-control mb-2 input-renew-description"
-              placeholder=''
-              value={renewData.description}
-              onChange={(e) => updateField('description')(e.target.value)}
-            />
-          </div>
+          <Label htmlFor="renew-prepare">Prepare in:</Label>
+          <DurationInput
+            id="renew-prepare"
+            units="smhd"
+            value={renewData.prepareIn}
+            onChange={updateField('prepareIn')}
+          />
+          <Label htmlFor="renew-settle">Settle in:</Label>
+          <DurationInput
+            id="renew-settle"
+            units="smhd"
+            value={renewData.settleIn}
+            onChange={updateField('settleIn')}
+          />
+          <Label htmlFor="renew-description">Description:</Label>
+          <Input
+            id="renew-description"
+            value={renewData.description}
+            onChange={(e) => updateField('description')(e.target.value)}
+          />
         </div>
       </div>
     </Modal>

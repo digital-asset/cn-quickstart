@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: 0BSD
 
 import React from 'react';
-import './App.css';
 import { Routes, Route } from 'react-router-dom';
 import { ToastProvider } from './stores/toastStore';
 import HomeView from './views/HomeView';
 import TenantRegistrationView from './views/TenantRegistrationView.tsx';
 import LoginView from './views/LoginView';
 import { UserProvider } from './stores/userStore';
-import Header from './components/Header';
+import Sidebar from './components/Sidebar';
 import ToastNotification from './components/ToastNotification';
 import AppInstallsView from "./views/AppInstallsView.tsx";
 import LicensesView from './views/LicensesView';
@@ -28,16 +27,18 @@ const App: React.FC = () => {
 
     return (
         <AppProviders>
-            <Header />
-            <main className="container mt-4">
-                <Routes>
-                    <Route path="/" element={<HomeView />} />
-                    <Route path="/tenants" element={<TenantRegistrationView />} />
-                    <Route path="/login" element={<LoginView />} />
-                    <Route path="/app-installs" element={<AppInstallsView />} />
-                    <Route path="/licenses" element={<LicensesView />} />
-                </Routes>
-            </main>
+            <div className="flex">
+                <Sidebar />
+                <main className="min-w-0 flex-1">
+                    <Routes>
+                        <Route path="/" element={<HomeView />} />
+                        <Route path="/tenants" element={<TenantRegistrationView />} />
+                        <Route path="/login" element={<LoginView />} />
+                        <Route path="/app-installs" element={<AppInstallsView />} />
+                        <Route path="/licenses" element={<LicensesView />} />
+                    </Routes>
+                </main>
+            </div>
             <ToastNotification />
         </AppProviders>
     );

@@ -1,6 +1,7 @@
 import {ConfigEnv, defineConfig, Plugin, loadEnv} from 'vite'
 import react from '@vitejs/plugin-react'
 import ViteYaml from '@modyfi/vite-plugin-yaml'
+import tailwindcss from '@tailwindcss/vite'
 
 
 function printWelcomeMessage(): Plugin {
@@ -42,6 +43,7 @@ export default defineConfig(({ mode }: ConfigEnv) => {
     return {
         plugins: [
             react(),
+            tailwindcss(),
             ViteYaml(),
             printWelcomeMessage()
         ],
