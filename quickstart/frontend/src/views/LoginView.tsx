@@ -8,6 +8,7 @@ import { Client, LoginLink, FeatureFlags } from "../openapi";
 import { Button, ButtonLink } from '../components/Button';
 import { Field } from '../components/Form';
 import { Page } from '../components/Page';
+import { retryUntilSuccess } from '../utils/retry';
 
 const LoginView: React.FC = () => {
     const [loginLinks, setLoginLinks] = useState<LoginLink[]>([]);
@@ -20,8 +21,10 @@ const LoginView: React.FC = () => {
                 const client: Client = await api.getClient();
                 const response = await client.listLinks();
                 setLoginLinks(response.data);
+                return true;
             } catch (error) {
                 toast.displayError('Error fetching login links');
+                return false;
             }
         };
         const fetchFeatureFlags = async () => {
@@ -29,14 +32,13 @@ const LoginView: React.FC = () => {
                 const client: Client = await api.getClient();
                 const response = await client.getFeatureFlags();
                 setFeatureFlags(response.data);
-                if (response.data.authMode === 'oauth2') {
-                    await fetchLoginLinks();
-                }
+                return response.data.authMode !== 'oauth2' || (await fetchLoginLinks());
             } catch (error) {
                 toast.displayError('Error fetching feature flags');
+                return false;
             }
         };
-        fetchFeatureFlags();
+        return retryUntilSuccess(fetchFeatureFlags);
     }, [toast]);
 
     const isOAuth2 = featureFlags?.authMode === 'oauth2';

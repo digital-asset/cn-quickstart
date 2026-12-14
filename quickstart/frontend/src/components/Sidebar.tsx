@@ -5,6 +5,7 @@ import type React from 'react';
 import { useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useUserStore } from '../stores/userStore';
+import { retryUntilSuccess } from '../utils/retry';
 
 const NAV_LINK =
   'flex flex-col items-center gap-1 rounded-lg py-2 text-center text-xs transition-colors lg:flex-row lg:gap-3 lg:px-3 lg:py-2.5 lg:text-base';
@@ -22,9 +23,7 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 const Sidebar: React.FC = () => {
   const { user, loading, fetchUser, logout } = useUserStore();
 
-  useEffect(() => {
-    fetchUser();
-  }, [fetchUser]);
+  useEffect(() => retryUntilSuccess(fetchUser), [fetchUser]);
 
   return (
     <aside className="sticky top-0 flex h-screen w-20 shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar px-2 py-4 lg:w-64 lg:px-4 lg:py-7">

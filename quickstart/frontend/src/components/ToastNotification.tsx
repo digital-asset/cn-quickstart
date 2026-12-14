@@ -3,17 +3,12 @@
 
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { useToast } from '../stores/toastStore';
 import { CloseButton } from './CloseButton';
 
 const toastRoot = document.getElementById('toast-root')!;
 
 /** The notification at the top of the screen. An open `Modal` takes `#toast-root` into itself. */
-const ToastNotification: React.FC = () => {
-    const { message, show, hideError } = useToast();
-
-    if (!show) return null;
-
+const ToastNotification: React.FC<{ message: string; onClose: () => void }> = ({ message, onClose }) => {
     const isError = message.startsWith('Error:');
 
     return createPortal(
@@ -26,7 +21,7 @@ const ToastNotification: React.FC = () => {
                 <strong>{isError ? 'Error' : 'Success'}</strong>
                 <CloseButton
                     tone="inverse"
-                    onClick={hideError}
+                    onClick={onClose}
                 />
             </div>
             <div className="px-4 py-3 wrap-break-word">{message}</div>

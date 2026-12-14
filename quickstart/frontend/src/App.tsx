@@ -9,7 +9,6 @@ import TenantRegistrationView from './views/TenantRegistrationView.tsx';
 import LoginView from './views/LoginView';
 import { UserProvider } from './stores/userStore';
 import Sidebar from './components/Sidebar';
-import ToastNotification from './components/ToastNotification';
 import AppInstallsView from "./views/AppInstallsView.tsx";
 import LicensesView from './views/LicensesView';
 import { LicenseProvider } from './stores/licenseStore';
@@ -39,7 +38,6 @@ const App: React.FC = () => {
                     </Routes>
                 </main>
             </div>
-            <ToastNotification />
         </AppProviders>
     );
 };
