@@ -8,6 +8,7 @@
   "files": {
     "ignoreUnknown": true,
     "includes": [
+      "quickstart/backend-ts/**",
       "quickstart/frontend/**",
       "quickstart/integration-test/**",
       "!!**/node_modules",
