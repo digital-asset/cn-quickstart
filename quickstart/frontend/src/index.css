@@ -27,10 +27,13 @@
   --color-primary-foreground: var(--color-white);
   --color-ring: #1f7d58;
 
-  --color-danger: var(--color-red-700);
-  --color-danger-border: var(--color-red-300);
-  --color-danger-subtle: var(--color-red-50);
-  --color-danger-solid: var(--color-red-600);
+  --color-warning: var(--color-yellow-400);
+  --color-warning-hover: var(--color-yellow-500);
+  --color-warning-foreground: var(--color-neutral-900);
+
+  --color-danger: var(--color-red-600);
+  --color-danger-hover: var(--color-red-700);
+  --color-danger-foreground: var(--color-white);
 }
 
 @layer base {

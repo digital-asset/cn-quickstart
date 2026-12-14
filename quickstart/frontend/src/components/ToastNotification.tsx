@@ -20,7 +20,7 @@ const ToastNotification: React.FC = () => {
         <div
             id="liveToast"
             role="alert"
-            className={`fixed inset-x-4 top-12 mx-auto max-w-88 overflow-hidden rounded-xl text-sm text-inverse shadow-lg forced-colors:outline ${isError ? 'bg-danger-solid' : 'bg-primary'}`}
+            className={`fixed inset-x-4 top-12 mx-auto max-w-88 overflow-hidden rounded-xl text-sm text-inverse shadow-lg forced-colors:outline ${isError ? 'bg-danger' : 'bg-primary'}`}
         >
             <div className="flex items-center justify-between border-b border-inverse/20 px-4 py-2">
                 <strong>{isError ? 'Error' : 'Success'}</strong>

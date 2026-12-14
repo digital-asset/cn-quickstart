@@ -3,8 +3,8 @@
 
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
-/** How a button reads: the main action, a neutral one, or one that removes something. */
-export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+/** How a button reads: the main action, a neutral one, one that declines something, or one that removes something. */
+export type ButtonVariant = 'primary' | 'secondary' | 'warning' | 'danger';
 
 const BASE =
   'inline-flex cursor-pointer items-center justify-center rounded-lg border font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50';
@@ -12,7 +12,8 @@ const BASE =
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'border-primary bg-primary text-primary-foreground hover:bg-primary-hover',
   secondary: 'border-border-strong bg-background text-foreground-secondary hover:bg-muted',
-  danger: 'border-danger-border bg-background text-danger hover:bg-danger-subtle',
+  warning: 'border-warning bg-warning text-warning-foreground hover:bg-warning-hover',
+  danger: 'border-danger bg-danger text-danger-foreground hover:bg-danger-hover',
 };
 
 type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'className'> & {

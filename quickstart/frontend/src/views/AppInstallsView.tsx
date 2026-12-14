@@ -70,7 +70,12 @@ const AppInstallsView: React.FC = () => {
                           Accept
                         </Button>
                       )}
-                      <Button onClick={() => reject(item.contractId, {})}>Reject</Button>
+                      <Button
+                        variant="warning"
+                        onClick={() => reject(item.contractId, {})}
+                      >
+                        Reject
+                      </Button>
                     </div>
                   ) : null
                 ) : (

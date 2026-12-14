@@ -13,7 +13,7 @@ export function DeadlineDate({ deadline }: { deadline: string }) {
         <span
           role="img"
           aria-label="Deadline passed"
-          className="ml-1 font-bold text-danger-solid"
+          className="ml-1 font-bold text-danger"
         >
           !
         </span>
