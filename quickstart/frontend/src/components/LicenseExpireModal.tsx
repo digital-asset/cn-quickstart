@@ -22,13 +22,12 @@ export default function LicenseArchiveModal({
       title="Archive License"
       onClose={onClose}
       onConfirm={() => {
-        if (!expireDescription.trim()) return;
         setIsArchiving(true);
         onArchive(expireDescription);
       }}
       confirmVariant="danger"
       confirmButtonLabel="Archive"
-      confirmButtonDisabled={isArchiving}
+      confirmButtonDisabled={isArchiving || !expireDescription.trim()}
     >
       <div className="flex flex-col gap-4">
         <div>
