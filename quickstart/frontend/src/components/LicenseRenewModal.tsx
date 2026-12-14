@@ -1,10 +1,9 @@
 import { useCallback, useState } from 'react';
 import Modal from './Modal.tsx';
+import { DeadlineDate } from './DeadlineDate';
 import DurationInput from './DurationInput';
 import { Input, Label } from './Form';
-import { OverdueMark } from './DeadlineDate';
 import type { License, LicenseRenewRequest } from '../openapi';
-import { formatDateTime } from '../utils/format';
 import { toISO_8601 } from '../utils/duration';
 
 type RenewData = {
@@ -73,9 +72,8 @@ export default function LicenseRenewModal({
           <div>
             <strong>License Contract ID:</strong> {license.contractId.substring(0, 24)}...
           </div>
-          <div>
-            <strong>Expires at:</strong> {formatDateTime(license.expiresAt)}
-            {license.isExpired && <OverdueMark />}
+          <div className="flex flex-wrap gap-x-1">
+            <strong>Expires at:</strong> <DeadlineDate deadline={license.expiresAt} />
           </div>
         </div>
         <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-[10rem_1fr] sm:items-center">

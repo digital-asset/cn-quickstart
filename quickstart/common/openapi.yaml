@@ -680,7 +680,6 @@ components:
         - params
         - expiresAt
         - licenseNum
-        - isExpired
       properties:
         contractId:
           type: string
@@ -695,8 +694,6 @@ components:
           format: date-time
         licenseNum:
           type: integer
-        isExpired:
-          type: boolean
         renewalRequests:
           type: array
           items:
@@ -757,8 +754,6 @@ components:
           - requestedAt
           - description
           - requestId
-          - prepareDeadlinePassed
-          - settleDeadlinePassed
       properties:
         contractId:
           type: string
@@ -793,10 +788,6 @@ components:
           type: string
         allocationCid:
           type: string
-        prepareDeadlinePassed:
-          type: boolean
-        settleDeadlinePassed:
-          type: boolean
 
     LicenseExpireRequest:
       type: object

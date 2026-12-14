@@ -10,7 +10,7 @@ import { Button } from '../components/Button';
 import { DeadlineDate } from '../components/DeadlineDate';
 import { Page } from '../components/Page';
 import { Table, Td, Th } from '../components/Table';
-import { formatDateTime } from '../utils/format';
+import { hasPassed } from '../utils/deadline';
 
 import type { LicenseRenewRequest } from '../openapi.d.ts';
 
@@ -92,10 +92,7 @@ const LicensesView: React.FC = () => {
               <Td truncate>{license.contractId}</Td>
               {user?.isAdmin && <Td truncate>{license.user}</Td>}
               <Td>
-                <DeadlineDate
-                  date={formatDateTime(license.expiresAt)}
-                  passed={license.isExpired}
-                />
+                <DeadlineDate deadline={license.expiresAt} />
               </Td>
               <Td truncate>{license.licenseNum}</Td>
               <Td truncate>
@@ -104,7 +101,7 @@ const LicensesView: React.FC = () => {
               <Td truncate>
                 {license.renewalRequests?.filter((r) => r.allocationCid).length || 0}
               </Td>
-              <Td truncate>{license.isExpired ? 'EXPIRED' : 'ACTIVE'}</Td>
+              <Td truncate>{hasPassed(license.expiresAt) ? 'EXPIRED' : 'ACTIVE'}</Td>
               <Td>
                 <div className="flex flex-wrap items-center gap-2">
                   {(isAdmin || (license.renewalRequests?.length ?? 0) > 0) && (
@@ -115,7 +112,7 @@ const LicensesView: React.FC = () => {
                       Renewals
                     </Button>
                   )}
-                  {license.expiresAt && license.isExpired && (
+                  {hasPassed(license.expiresAt) && (
                     <Button
                       variant="danger"
                       onClick={() => setDialog({ kind: 'archive', licenseId: license.contractId })}
@@ -139,7 +136,6 @@ const LicensesView: React.FC = () => {
           onIssueRenewal={handleRenew}
           onCompleteRenewal={handleCompleteRenewal}
           onWithdraw={handleRenewalWithdraw}
-          formatDateTime={formatDateTime}
         />
       )}
 
