@@ -14,7 +14,6 @@
   --color-inverse: var(--color-white);
 
   --color-muted: var(--color-neutral-100);
-  --color-muted-subtle: var(--color-neutral-50);
   --color-sidebar: var(--color-neutral-100);
   --color-sidebar-hover: var(--color-neutral-200);
   --color-overlay: color-mix(in oklab, var(--color-black) 50%, transparent);
@@ -26,6 +25,9 @@
   --color-primary-hover: #15573d;
   --color-primary-foreground: var(--color-white);
   --color-ring: #1f7d58;
+
+  --color-info: var(--color-emerald-50);
+  --color-info-border: var(--color-emerald-200);
 
   --color-warning: var(--color-yellow-400);
   --color-warning-hover: var(--color-yellow-500);
@@ -42,7 +44,7 @@
   }
 
   code {
-    @apply rounded-md bg-muted px-1.5 py-0.5 box-decoration-clone;
+    @apply rounded-md bg-background px-1.5 py-0.5 text-primary box-decoration-clone;
   }
 
   :is(a, button):focus-visible {

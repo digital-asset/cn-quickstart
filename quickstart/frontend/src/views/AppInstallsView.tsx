@@ -31,7 +31,7 @@ const AppInstallsView: React.FC = () => {
 
   return (
     <Page title="App Installs">
-      <p className="mb-6 rounded-lg border border-border bg-muted-subtle px-4 py-3 text-sm">
+      <p className="mb-6 rounded-lg border border-info-border bg-info px-4 py-3 text-sm">
         <strong>Note:</strong> Run <code>make create-app-install-request</code> to submit an
         AppInstallRequest
       </p>
