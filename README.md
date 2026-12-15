@@ -72,7 +72,7 @@ You may change this later by running `make setup`.
 ## LocalNet only
 
 If you only need a running network, for example to deploy and test your own Daml code, start LocalNet without the Quickstart application.
-This needs only Docker: no `make setup`, no `make build`, and no Nix, JDK or Node.js.
+This needs only Docker and git: no `make setup`, no `make build`, and no Nix, JDK or Node.js. The first start fetches the LocalNet files from the Splice repository.
 
 ```bash
 $ cd quickstart
@@ -96,10 +96,20 @@ Don't run `make start-localnet` and `make start` at the same time: both use the 
 
 LocalNet's Postgres data directory is `/var/lib/postgresql` (Postgres 18). A volume created by an older LocalNet will not start; run `make clean-localnet` before starting again.
 
-### Versions
+## Versions
 
-`quickstart/.env` pins the versions this project builds and runs with: `SPLICE_VERSION` is `0.10.3` (the LocalNet images) and `DAML_RUNTIME_VERSION` is `3.7.4` (the Canton ledger API libraries the Java backend builds against).
-Each `daml.yaml` and the dpm install pin Daml SDK `3.7.3`. The PQS image is `3.7.2` and the daml-shell image is `3.7.0`. These follow DevNet.
+This project builds and runs with these versions:
+
+| Component | Version | Pinned in |
+|---|---|---|
+| Splice (the LocalNet images and files) | `0.10.6` | `SPLICE_VERSION` in `quickstart/.env` |
+| Canton ledger API (the libraries the Java backend builds against) | `3.7.7` | `DAML_RUNTIME_VERSION` in `quickstart/.env` |
+| Daml SDK | `3.7.6` | `sdk-version` in each `daml.yaml`, `nix/dpm.nix` and `.github/actions/setup/install-dpm/install-dpm.sh` |
+| PQS | `3.7.5` | `PQS_VERSION` in `quickstart/.env` and `quickstart/docker/modules/devnet/compose.env` |
+| daml-shell | `3.7.1` | `SHELL_VERSION` in `quickstart/docker/modules/daml-shell/compose.env` |
+| Java codegen (transcode) | `3.7.2` | `transcode` in `quickstart/buildSrc/src/main/kotlin/Dependencies.kt` |
+
+These follow DevNet.
 These can still differ from the versions running on DevNet, TestNet and MainNet.
 Before you deploy to a shared network, check the [Version Compatibility Dashboard](https://docs.canton.network/shared/version-compatibility-dashboard).
 
@@ -382,7 +392,7 @@ Quickstart uses a port suffix scheme for participant/validator services:
 # Docker Compose-based development for LocalNet
 Quickstart leverages Docker Compose for modular development. 
 Instead of relying on a single extensive docker-compose.yaml file, this approach orchestrates multiple compose files and corresponding environment files for each Quickstart module. 
-Splice LocalNet is housed within the `docker/modules/localnet` directory. 
+Splice LocalNet comes from the Splice repository. Quickstart fetches `cluster/compose/localnet` at the `SPLICE_VERSION` tag into `quickstart/.cache/splice-<version>/localnet/` the first time it needs the files.
 In the `Makefile`, Docker Compose commands are dynamically assembled from Splice LocalNet, Quickstart modules, and Quickstart-specific compose and environment files, arranged in an order that respects the interdependencies of the various components.
 
 Some modules (e.g., Keycloak) are optional and can be toggled on or off based on your selections made during `make setup`. 
@@ -424,7 +434,7 @@ This approach enhances security and clearly separates services in line with ente
 The Quickstart repository includes modular components that can be reused in developer projects outside of Quickstart. 
 These modules are located in the `docker/modules` directory by default, however, they can be sourced from any directory by setting the `MODULES_DIR` environment variable accordingly.
 
-Splice LocalNet is a special module borrowed from the [Splice repository](https://github.com/hyperledger-labs/splice/tree/main/cluster/compose/localnet) and is placed by default in `docker/modules`. It can also be relocated by properly configuring the LOCALNET_DIR environment variable.
+Splice LocalNet is a special module from the [Splice repository](https://github.com/canton-network/splice/tree/main/cluster/compose/localnet). Quickstart fetches it at the `SPLICE_VERSION` tag into `quickstart/.cache/splice-<version>/localnet/`. To use another copy, for example without network access, set `LOCALNET_DIR` to its directory.
 
 Each module provides specific functionality and may depend on other modules. The currently supported modules are:
 
