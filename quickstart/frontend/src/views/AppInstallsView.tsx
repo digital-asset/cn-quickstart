@@ -1,30 +1,25 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React, { useEffect } from 'react';
-import { useAppInstallStore } from '../stores/appInstallStore';
-import { useUserStore } from '../stores/userStore';
+import type React from 'react';
+import { useEffect } from 'react';
 import { Button } from '../components/Button';
 import { Page } from '../components/Page';
 import { Table, Td, Th } from '../components/Table';
+import { useAppInstallStore } from '../stores/appInstallStore';
+import { useUserStore } from '../stores/userStore';
 import type { AppInstallUnified } from '../types';
 
 const AppInstallsView: React.FC = () => {
-  const {
-    unifiedInstalls,
-    fetchAll,
-    accept,
-    reject,
-    createLicense,
-    cancelInstall,
-  } = useAppInstallStore();
+  const { unifiedInstalls, fetchAll, accept, reject, createLicense, cancelInstall } =
+    useAppInstallStore();
   const { user, fetchUser } = useUserStore();
 
   useEffect(() => {
-    fetchUser();
-    fetchAll();
+    void fetchUser();
+    void fetchAll();
     const intervalId = setInterval(() => {
-      fetchAll();
+      void fetchAll();
     }, 5000);
     return () => clearInterval(intervalId);
   }, [fetchUser, fetchAll]);
@@ -53,9 +48,7 @@ const AppInstallsView: React.FC = () => {
               {user?.isAdmin && <Td truncate>{item.user}</Td>}
               <Td data-testid="num-licenses">{item.numLicensesCreated}</Td>
               <Td truncate>{item.meta ? JSON.stringify(item.meta.data) : '{}'}</Td>
-              <Td truncate>
-                {item.status === 'REQUEST' ? 'AWAITING_ACCEPTANCE' : 'ACCEPTED'}
-              </Td>
+              <Td truncate>{item.status === 'REQUEST' ? 'AWAITING_ACCEPTANCE' : 'ACCEPTED'}</Td>
               <Td>
                 {item.status === 'REQUEST' ? (
                   user?.isAdmin ? (

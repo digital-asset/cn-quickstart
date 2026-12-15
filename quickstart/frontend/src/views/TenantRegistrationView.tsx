@@ -1,216 +1,218 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates.
 // SPDX-License-Identifier: 0BSD
 
-import React, { useEffect, useState } from 'react'
-import {
-    useTenantRegistrationStore
-} from '../stores/tenantRegistrationStore'
-import type { TenantRegistrationRequest } from "../openapi.d.ts"
-import { useToast } from '../stores/toastStore';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import api from '../api';
-import { Client, FeatureFlags } from "../openapi";
 import { Button } from '../components/Button';
 import { Field } from '../components/Form';
 import { Page } from '../components/Page';
 import { Table, Td, Th } from '../components/Table';
+import type { Client, FeatureFlags } from '../openapi';
+import type { TenantRegistrationRequest } from '../openapi.d.ts';
+import { useTenantRegistrationStore } from '../stores/tenantRegistrationStore';
+import { useToast } from '../stores/toastStore';
 
 const EMPTY_FORM = {
-    tenantId: '',
-    partyId: '',
-    clientId: '',
-    issuerUrl: '',
-    walletUrl: '',
-    users: '',
-}
+  tenantId: '',
+  partyId: '',
+  clientId: '',
+  issuerUrl: '',
+  walletUrl: '',
+  users: '',
+};
 
 const TenantRegistrationView: React.FC = () => {
-    const {
-        registrations,
-        fetchTenantRegistrations,
-        createTenantRegistration,
-        deleteTenantRegistration,
-    } = useTenantRegistrationStore()
+  const {
+    registrations,
+    fetchTenantRegistrations,
+    createTenantRegistration,
+    deleteTenantRegistration,
+  } = useTenantRegistrationStore();
 
-    const [formData, setFormData] = useState(EMPTY_FORM)
+  const [formData, setFormData] = useState(EMPTY_FORM);
 
-    const toast = useToast();
-    const [featureFlags, setFeatureFlags] = useState<FeatureFlags | null>(null);
+  const toast = useToast();
+  const [featureFlags, setFeatureFlags] = useState<FeatureFlags | null>(null);
 
-    const fetchFeatureFlags = async () => {
-        try {
-            const client: Client = await api.getClient();
-            const response = await client.getFeatureFlags();
-            setFeatureFlags(response.data);
-        } catch (error) {
-            toast.displayError('Error fetching feature flags');
-        }
+  const fetchFeatureFlags = async () => {
+    try {
+      const client: Client = await api.getClient();
+      const response = await client.getFeatureFlags();
+      setFeatureFlags(response.data);
+    } catch (error) {
+      toast.displayError('Error fetching feature flags');
+    }
+  };
+
+  useEffect(() => {
+    void fetchFeatureFlags();
+    void fetchTenantRegistrations();
+  }, [fetchTenantRegistrations]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // Validation driven by feature flags
+  const validate = (request: TenantRegistrationRequest): string | null => {
+    const t = request.tenantId.trim();
+    const p = request.partyId.trim();
+    if (!t) return 'Tenant ID is required';
+    if (!p) return 'Party ID is required';
+
+    if (featureFlags?.authMode === 'oauth2') {
+      if (!request.clientId?.trim()) return 'Client ID is required (OAuth2)';
+      if (!request.issuerUrl?.trim()) return 'Issuer URL is required (OAuth2)';
+    }
+
+    if (featureFlags?.authMode === 'shared-secret') {
+      if (!request.users || request.users.length === 0) {
+        return 'At least one user is required (Shared Secret)';
+      }
+    }
+    return null;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const request: TenantRegistrationRequest = {
+      ...formData,
+      users: formData.users
+        .split(',')
+        .map((user) => user.trim())
+        .filter(Boolean),
     };
-
-    useEffect(() => {
-        fetchFeatureFlags();
-        fetchTenantRegistrations()
-    }, [fetchTenantRegistrations])
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }))
+    const error = validate(request);
+    if (error) {
+      toast.displayError(error);
+      return;
     }
+    const created = await createTenantRegistration(request);
+    if (created) setFormData(EMPTY_FORM);
+  };
 
-    // Validation driven by feature flags
-    const validate = (request: TenantRegistrationRequest): string | null => {
-        const t = request.tenantId.trim()
-        const p = request.partyId.trim()
-        if (!t) return 'Tenant ID is required'
-        if (!p) return 'Party ID is required'
-
-        if (featureFlags?.authMode === 'oauth2') {
-            if (!request.clientId?.trim()) return 'Client ID is required (OAuth2)'
-            if (!request.issuerUrl?.trim()) return 'Issuer URL is required (OAuth2)'
-        }
-
-        if (featureFlags?.authMode === 'shared-secret') {
-            if (!request.users || request.users.length === 0) {
-                return 'At least one user is required (Shared Secret)'
-            }
-        }
-        return null
+  const handleDelete = async (tenantId: string) => {
+    if (window.confirm('Are you sure you want to delete this tenant registration?')) {
+      await deleteTenantRegistration(tenantId);
     }
+  };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        const request: TenantRegistrationRequest = {
-            ...formData,
-            users: formData.users.split(',').map((user) => user.trim()).filter(Boolean),
-        }
-        const error = validate(request)
-        if (error) {
-            toast.displayError(error)
-            return
-        }
-        const created = await createTenantRegistration(request)
-        if (created) setFormData(EMPTY_FORM)
-    }
+  return (
+    <Page title="Tenants">
+      <form
+        onSubmit={handleSubmit}
+        className="flex max-w-2xl flex-col gap-3"
+      >
+        <Field
+          label="Tenant ID:"
+          name="tenantId"
+          value={formData.tenantId}
+          onChange={handleChange}
+          required
+        />
+        <Field
+          label="Party ID:"
+          name="partyId"
+          value={formData.partyId}
+          onChange={handleChange}
+          required
+        />
+        {featureFlags?.authMode === 'oauth2' && (
+          <>
+            <Field
+              label="Client ID:"
+              name="clientId"
+              value={formData.clientId}
+              onChange={handleChange}
+              required
+            />
+            <Field
+              label="Issuer URL:"
+              name="issuerUrl"
+              value={formData.issuerUrl}
+              onChange={handleChange}
+              required
+            />
+          </>
+        )}
+        <Field
+          label="Wallet URL:"
+          name="walletUrl"
+          value={formData.walletUrl}
+          onChange={handleChange}
+        />
+        {featureFlags?.authMode === 'shared-secret' && (
+          <Field
+            label="Users (comma-separated):"
+            name="users"
+            value={formData.users}
+            onChange={handleChange}
+          />
+        )}
+        <div>
+          <Button
+            type="submit"
+            variant="primary"
+          >
+            Submit
+          </Button>
+        </div>
+      </form>
 
-    const handleDelete = async (tenantId: string) => {
-        if (window.confirm('Are you sure you want to delete this tenant registration?')) {
-            await deleteTenantRegistration(tenantId)
-        }
-    }
-
-    return (
-        <Page title="Tenants">
-            <form
-                onSubmit={handleSubmit}
-                className="flex max-w-2xl flex-col gap-3"
-            >
-                <Field
-                    label="Tenant ID:"
-                    name="tenantId"
-                    value={formData.tenantId}
-                    onChange={handleChange}
-                    required
-                />
-                <Field
-                    label="Party ID:"
-                    name="partyId"
-                    value={formData.partyId}
-                    onChange={handleChange}
-                    required
-                />
+      <div className="mt-4">
+        <h2 className="mb-3 text-xl font-bold">Existing Tenant Registrations</h2>
+        <Table>
+          <thead>
+            <tr>
+              <Th>Tenant ID</Th>
+              <Th>Party ID</Th>
+              {featureFlags?.authMode === 'oauth2' && (
+                <>
+                  <Th>Client ID</Th>
+                  <Th>Issuer URL</Th>
+                </>
+              )}
+              <Th>Wallet URL</Th>
+              {featureFlags?.authMode === 'shared-secret' && <Th>Users</Th>}
+              <Th>Actions</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {registrations.map((registration, index) => (
+              <tr key={index}>
+                <Td truncate>{registration.tenantId}</Td>
+                <Td truncate>{registration.partyId}</Td>
                 {featureFlags?.authMode === 'oauth2' && (
-                    <>
-                        <Field
-                            label="Client ID:"
-                            name="clientId"
-                            value={formData.clientId}
-                            onChange={handleChange}
-                            required
-                        />
-                        <Field
-                            label="Issuer URL:"
-                            name="issuerUrl"
-                            value={formData.issuerUrl}
-                            onChange={handleChange}
-                            required
-                        />
-                    </>
+                  <>
+                    <Td truncate>{registration.clientId}</Td>
+                    <Td truncate>{registration.issuerUrl}</Td>
+                  </>
                 )}
-                <Field
-                    label="Wallet URL:"
-                    name="walletUrl"
-                    value={formData.walletUrl}
-                    onChange={handleChange}
-                />
+                <Td truncate>{registration.walletUrl}</Td>
                 {featureFlags?.authMode === 'shared-secret' && (
-                    <Field
-                        label="Users (comma-separated):"
-                        name="users"
-                        value={formData.users}
-                        onChange={handleChange}
-                    />
+                  <Td truncate>{registration.users?.join(', ')}</Td>
                 )}
-                <div>
-                    <Button
-                        type="submit"
-                        variant="primary"
-                    >
-                        Submit
-                    </Button>
-                </div>
-            </form>
+                <Td>
+                  <Button
+                    variant="danger"
+                    disabled={registration.internal}
+                    onClick={() => handleDelete(registration.tenantId)}
+                  >
+                    Delete
+                  </Button>
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </div>
+    </Page>
+  );
+};
 
-            <div className="mt-4">
-                <h2 className="mb-3 text-xl font-bold">Existing Tenant Registrations</h2>
-                <Table>
-                    <thead>
-                        <tr>
-                            <Th>Tenant ID</Th>
-                            <Th>Party ID</Th>
-                            {featureFlags?.authMode === 'oauth2' && (
-                                <>
-                                    <Th>Client ID</Th>
-                                    <Th>Issuer URL</Th>
-                                </>
-                            )}
-                            <Th>Wallet URL</Th>
-                            {featureFlags?.authMode === 'shared-secret' && <Th>Users</Th>}
-                            <Th>Actions</Th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {registrations.map((registration, index) => (
-                            <tr key={index}>
-                                <Td truncate>{registration.tenantId}</Td>
-                                <Td truncate>{registration.partyId}</Td>
-                                {featureFlags?.authMode === 'oauth2' && (
-                                    <>
-                                        <Td truncate>{registration.clientId}</Td>
-                                        <Td truncate>{registration.issuerUrl}</Td>
-                                    </>
-                                )}
-                                <Td truncate>{registration.walletUrl}</Td>
-                                {featureFlags?.authMode === 'shared-secret' && (
-                                    <Td truncate>{registration.users?.join(', ')}</Td>
-                                )}
-                                <Td>
-                                    <Button
-                                        variant="danger"
-                                        disabled={registration.internal}
-                                        onClick={() => handleDelete(registration.tenantId)}
-                                    >
-                                        Delete
-                                    </Button>
-                                </Td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </Table>
-            </div>
-        </Page>
-    )
-}
-
-export default TenantRegistrationView
+export default TenantRegistrationView;

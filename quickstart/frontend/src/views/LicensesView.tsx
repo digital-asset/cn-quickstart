@@ -1,18 +1,18 @@
 // Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
 // SPDX-License-Identifier: 0BSD
 
-import React, { useEffect, useState } from 'react';
-import { useLicenseStore } from '../stores/licenseStore';
-import { useUserStore } from '../stores/userStore';
-import LicenseRenewalRequestModal from '../components/LicenseRenewalRequestModal.tsx';
-import LicenseArchiveModal from '../components/LicenseExpireModal.tsx';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../components/Button';
 import { DeadlineDate } from '../components/DeadlineDate';
+import LicenseArchiveModal from '../components/LicenseExpireModal.tsx';
+import LicenseRenewalRequestModal from '../components/LicenseRenewalRequestModal.tsx';
 import { Page } from '../components/Page';
 import { Table, Td, Th } from '../components/Table';
-import { hasPassed } from '../utils/deadline';
-
 import type { LicenseRenewRequest } from '../openapi.d.ts';
+import { useLicenseStore } from '../stores/licenseStore';
+import { useUserStore } from '../stores/userStore';
+import { hasPassed } from '../utils/deadline';
 
 type OpenDialog = { kind: 'renewals' | 'archive'; licenseId: string };
 
@@ -23,7 +23,7 @@ const LicensesView: React.FC = () => {
     initiateLicenseRenewal,
     initiateLicenseExpiration,
     completeLicenseRenewal,
-    withdrawLicenseRenewalRequest
+    withdrawLicenseRenewalRequest,
   } = useLicenseStore();
 
   const { user, fetchUser } = useUserStore();
@@ -35,10 +35,10 @@ const LicensesView: React.FC = () => {
   const closeDialog = () => setDialog(null);
 
   useEffect(() => {
-    fetchUser();
-    fetchLicenses();
+    void fetchUser();
+    void fetchLicenses();
     const intervalId = setInterval(() => {
-      fetchLicenses();
+      void fetchLicenses();
     }, 5000);
     return () => clearInterval(intervalId);
   }, [fetchUser, fetchLicenses]);
@@ -50,11 +50,21 @@ const LicensesView: React.FC = () => {
     setDialog((open) => (open === dialog ? null : open));
   };
 
-  const handleCompleteRenewal = async (licenseContractId: string, renewalRequestContractId: string, allocationContractId: string) => {
-    const result = await completeLicenseRenewal(licenseContractId, renewalRequestContractId, allocationContractId);
+  const handleCompleteRenewal = async (
+    licenseContractId: string,
+    renewalRequestContractId: string,
+    allocationContractId: string,
+  ) => {
+    const result = await completeLicenseRenewal(
+      licenseContractId,
+      renewalRequestContractId,
+      allocationContractId,
+    );
     if (result) {
       // A renewal replaces the license contract.
-      setDialog((open) => (open === dialog ? { kind: 'renewals', licenseId: result.licenseId! } : open));
+      setDialog((open) =>
+        open === dialog ? { kind: 'renewals', licenseId: result.licenseId! } : open,
+      );
     }
     await fetchLicenses();
   };
@@ -69,7 +79,6 @@ const LicensesView: React.FC = () => {
     await initiateLicenseRenewal(selectedLicense.contractId, request);
     await fetchLicenses();
   };
-
 
   return (
     <Page title="Licenses">

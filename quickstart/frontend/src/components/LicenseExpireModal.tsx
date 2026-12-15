@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import Modal from './Modal.tsx';
-import { Input, Label } from './Form';
 import type { License } from '../openapi';
+import { Input, Label } from './Form';
+import Modal from './Modal.tsx';
 
 type Props = {
   license: License;
@@ -9,11 +9,7 @@ type Props = {
   onArchive: (description: string) => void;
 };
 
-export default function LicenseArchiveModal({
-  license,
-  onClose,
-  onArchive,
-}: Props) {
+export default function LicenseArchiveModal({ license, onClose, onArchive }: Props) {
   const [expireDescription, setExpireDescription] = useState('');
   const [isArchiving, setIsArchiving] = useState(false);
 

@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
-import Modal from './Modal.tsx';
+import type { License, LicenseRenewRequest } from '../openapi';
+import { toISO_8601 } from '../utils/duration';
 import { DeadlineDate } from './DeadlineDate';
 import DurationInput from './DurationInput';
 import { Input, Label } from './Form';
-import type { License, LicenseRenewRequest } from '../openapi';
-import { toISO_8601 } from '../utils/duration';
+import Modal from './Modal.tsx';
 
 type RenewData = {
   extension: string;
@@ -15,7 +15,7 @@ type RenewData = {
 };
 
 const defaultData: RenewData = {
-  extension: "30d",
+  extension: '30d',
   feeAmount: 100,
   prepareIn: '10m',
   settleIn: '20m',
@@ -29,30 +29,32 @@ type Props = {
   onIssueRenewal: (request: LicenseRenewRequest) => Promise<void> | void;
 };
 
-export default function LicenseRenewModal({
-  show,
-  license,
-  onClose,
-  onIssueRenewal,
-}: Props) {
+export default function LicenseRenewModal({ show, license, onClose, onIssueRenewal }: Props) {
   const [renewData, setRenewData] = useState(defaultData);
   const updateField = useCallback(
     <K extends keyof RenewData>(field: K) =>
-      (value: RenewData[K]) => setRenewData(prev => ({ ...prev, [field]: value })),
-    []
+      (value: RenewData[K]) =>
+        setRenewData((prev) => ({ ...prev, [field]: value })),
+    [],
   );
 
   const handleRenew = async () => {
-    if (!renewData.description.trim() && !renewData.prepareIn.trim() && !renewData.settleIn.trim() && !renewData.extension) return;
+    if (
+      !renewData.description.trim() &&
+      !renewData.prepareIn.trim() &&
+      !renewData.settleIn.trim() &&
+      !renewData.extension
+    )
+      return;
     const request: LicenseRenewRequest = {
       licenseExtensionDuration: toISO_8601(renewData.extension),
       licenseFeeCc: renewData.feeAmount,
       prepareUntilDuration: toISO_8601(renewData.prepareIn),
       settleBeforeDuration: toISO_8601(renewData.settleIn),
-      description: renewData.description.trim()
+      description: renewData.description.trim(),
     };
     setRenewData(defaultData);
-    onIssueRenewal(request);
+    void onIssueRenewal(request);
   };
 
   if (!show) return null;

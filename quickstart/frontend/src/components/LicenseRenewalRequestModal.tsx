@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import Modal from './Modal.tsx';
-import { Button } from './Button';
-import { DeadlineDate } from './DeadlineDate';
-import { Table, Td, Th } from './Table';
-import type { License, LicenseRenewalRequest, LicenseRenewRequest } from '../openapi';
 import LicenseRenewModal from '../components/LicenseRenewModal.tsx';
+import type { License, LicenseRenewalRequest, LicenseRenewRequest } from '../openapi';
 import { hasPassed } from '../utils/deadline';
 import { formatDateTime } from '../utils/format';
+import { Button } from './Button';
+import { DeadlineDate } from './DeadlineDate';
+import Modal from './Modal.tsx';
+import { Table, Td, Th } from './Table';
 
 type Props = {
   license: License;
@@ -14,7 +14,11 @@ type Props = {
   isAdmin: boolean;
   userWallet: string;
   onIssueRenewal: (request: LicenseRenewRequest) => Promise<void> | void;
-  onCompleteRenewal: (licenseContractId: string, renewalContractId: string, allocationCid: string) => Promise<void> | void;
+  onCompleteRenewal: (
+    licenseContractId: string,
+    renewalContractId: string,
+    allocationCid: string,
+  ) => Promise<void> | void;
   onWithdraw: (renewalContractId: string) => Promise<void> | void;
 };
 
@@ -44,16 +48,12 @@ export default function LicenseRenewalRequestModal({
         </span>
       );
     }
-    return (
-      <span title="Pending completion by the app-provider.">
-        AWAITING_COMPLETION
-      </span>
-    );
+    return <span title="Pending completion by the app-provider.">AWAITING_COMPLETION</span>;
   }
 
   function handleIssueRenewal(request: LicenseRenewRequest) {
     setShowNewModal(false);
-    onIssueRenewal(request);
+    void onIssueRenewal(request);
   }
 
   return (
@@ -62,13 +62,12 @@ export default function LicenseRenewalRequestModal({
       onClose={onClose}
       size="xl"
     >
-
       <LicenseRenewModal
         show={showNewModal && isAdmin}
         license={license}
         onIssueRenewal={handleIssueRenewal}
         onClose={() => setShowNewModal(false)}
-      /> 
+      />
 
       <div className="flex flex-col gap-5">
         <div>

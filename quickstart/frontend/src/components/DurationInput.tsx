@@ -44,7 +44,7 @@ export default function DurationInput({
   }
 
   // choose unit: use parsed value if valid, otherwise first entry key or 'd'
-  const unit = m ? m[2] : (unitOptions[0] ? unitOptions[0][0] : 'd');
+  const unit = m ? m[2] : unitOptions[0] ? unitOptions[0][0] : 'd';
 
   return (
     <div className="grid max-w-62 grid-cols-2 items-center gap-2">
@@ -68,7 +68,10 @@ export default function DurationInput({
         }}
       >
         {unitOptions.map(([key, label]) => (
-          <option key={key} value={key}>
+          <option
+            key={key}
+            value={key}
+          >
             {label}
           </option>
         ))}
