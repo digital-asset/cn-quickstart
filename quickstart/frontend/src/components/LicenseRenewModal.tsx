@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
-import Modal from './Modal.tsx';
-import DurationInput from './DurationInput';
 import type { License, LicenseRenewRequest } from '../openapi';
-import { formatDateTime } from '../utils/format';
 import { toISO_8601 } from '../utils/duration';
+import { formatDateTime } from '../utils/format';
+import DurationInput from './DurationInput';
+import Modal from './Modal.tsx';
 
 type RenewData = {
   extension: string;
@@ -14,7 +14,7 @@ type RenewData = {
 };
 
 const defaultData: RenewData = {
-  extension: "30d",
+  extension: '30d',
   feeAmount: 100,
   prepareIn: '10m',
   settleIn: '20m',
@@ -28,30 +28,32 @@ type Props = {
   onIssueRenewal: (request: LicenseRenewRequest) => Promise<void> | void;
 };
 
-export default function LicenseRenewModal({
-  show,
-  license,
-  onClose,
-  onIssueRenewal,
-}: Props) {
+export default function LicenseRenewModal({ show, license, onClose, onIssueRenewal }: Props) {
   const [renewData, setRenewData] = useState(defaultData);
   const updateField = useCallback(
     <K extends keyof RenewData>(field: K) =>
-      (value: RenewData[K]) => setRenewData(prev => ({ ...prev, [field]: value })),
-    []
+      (value: RenewData[K]) =>
+        setRenewData((prev) => ({ ...prev, [field]: value })),
+    [],
   );
 
   const handleRenew = async () => {
-    if (!renewData.description.trim() && !renewData.prepareIn.trim() && !renewData.settleIn.trim() && !renewData.extension) return;
+    if (
+      !renewData.description.trim() &&
+      !renewData.prepareIn.trim() &&
+      !renewData.settleIn.trim() &&
+      !renewData.extension
+    )
+      return;
     const request: LicenseRenewRequest = {
       licenseExtensionDuration: toISO_8601(renewData.extension),
       licenseFeeCc: renewData.feeAmount,
       prepareUntilDuration: toISO_8601(renewData.prepareIn),
       settleBeforeDuration: toISO_8601(renewData.settleIn),
-      description: renewData.description.trim()
+      description: renewData.description.trim(),
     };
     setRenewData(defaultData);
-    onIssueRenewal(request);
+    void onIssueRenewal(request);
   };
 
   return (
@@ -59,7 +61,7 @@ export default function LicenseRenewModal({
       show={show}
       title="Renew License"
       confirmButtonLabel="Issue License Renewal Request"
-      confirmButtonClassName='btn-success'
+      confirmButtonClassName="btn-success"
       confirmButtonDisabled={!renewData.description.trim()}
       onClose={onClose}
       onConfirm={handleRenew}
@@ -67,8 +69,12 @@ export default function LicenseRenewModal({
       size="xl"
       zIndexBase={2000}
     >
-      <div><strong>License Contract ID:</strong> {license?.contractId.substring(0, 24)}...</div>
-      <div className={`${license?.isExpired && 'deadline-passed'}`}><strong>Expires at:</strong> {formatDateTime(license?.expiresAt)}</div>
+      <div>
+        <strong>License Contract ID:</strong> {license?.contractId.substring(0, 24)}...
+      </div>
+      <div className={`${license?.isExpired && 'deadline-passed'}`}>
+        <strong>Expires at:</strong> {formatDateTime(license?.expiresAt)}
+      </div>
 
       <br />
 
@@ -125,7 +131,7 @@ export default function LicenseRenewModal({
           <div>
             <input
               className="form-control mb-2 input-renew-description"
-              placeholder=''
+              placeholder=""
               value={renewData.description}
               onChange={(e) => updateField('description')(e.target.value)}
             />
