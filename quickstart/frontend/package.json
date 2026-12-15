@@ -8,7 +8,6 @@
     "dev": "vite",
     "typecheck": "pnpm run gen:openapi && tsc -b --noEmit",
     "build": "pnpm run typecheck && vite build",
-    "lint": "biome check .",
     "preview": "vite preview"
   },
   "dependencies": {

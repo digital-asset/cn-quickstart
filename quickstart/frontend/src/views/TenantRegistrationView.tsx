@@ -41,7 +41,7 @@ const TenantRegistrationView: React.FC = () => {
 
   useEffect(() => {
     void fetchFeatureFlags();
-    fetchTenantRegistrations();
+    void fetchTenantRegistrations();
   }, [fetchTenantRegistrations]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

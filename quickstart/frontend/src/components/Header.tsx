@@ -48,7 +48,7 @@ const AuthenticatedLinks: React.FC = () => {
   const { user, loading, fetchUser } = useUserStore();
 
   React.useEffect(() => {
-    fetchUser();
+    void fetchUser();
   }, [fetchUser]);
 
   if (loading || user === null) {
@@ -99,7 +99,7 @@ const UserSection: React.FC = () => {
   const { user, loading, fetchUser, logout } = useUserStore();
 
   React.useEffect(() => {
-    fetchUser();
+    void fetchUser();
   }, [fetchUser]);
 
   if (loading) return <div className="ms-auto">Loading...</div>;

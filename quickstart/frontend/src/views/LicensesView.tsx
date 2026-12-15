@@ -30,10 +30,10 @@ const LicensesView: React.FC = () => {
   const [showRenewalModal, setShowRenewalModal] = useState(false);
 
   useEffect(() => {
-    fetchUser();
-    fetchLicenses();
+    void fetchUser();
+    void fetchLicenses();
     const intervalId = setInterval(() => {
-      fetchLicenses();
+      void fetchLicenses();
     }, 5000);
     return () => clearInterval(intervalId);
   }, [fetchUser, fetchLicenses]);

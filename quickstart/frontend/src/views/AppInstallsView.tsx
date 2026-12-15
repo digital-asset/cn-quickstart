@@ -13,10 +13,10 @@ const AppInstallsView: React.FC = () => {
   const { user, fetchUser } = useUserStore();
 
   useEffect(() => {
-    fetchUser();
-    fetchAll();
+    void fetchUser();
+    void fetchAll();
     const intervalId = setInterval(() => {
-      fetchAll();
+      void fetchAll();
     }, 5000);
     return () => clearInterval(intervalId);
   }, [fetchUser, fetchAll]);
