@@ -1,0 +1,22 @@
+# Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
+# SPDX-License-Identifier: 0BSD
+
+name: CLI tests
+description: Runs the Quickstart CLI test suite in quickstart/cli.
+
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup/pnpm
+    - name: Test the CLI
+      shell: bash
+      working-directory: quickstart/cli
+      run: pnpm run test
+    - name: Configure with make setup
+      shell: bash
+      working-directory: quickstart
+      run: |
+        make setup </dev/null
+        grep -qx 'AUTH_MODE=oauth2' .env.local
+        grep -qx 'TEST_MODE=off' .env.local
+        grep -qE '^PARTY_HINT=.+' .env.local
