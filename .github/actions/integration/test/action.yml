@@ -37,7 +37,11 @@ runs:
     - name: Configure Quickstart
       shell: bash
       working-directory: quickstart
-      run: make ci-create-env-local
+      run: >-
+        node cli/src/main.ts setup --yes
+        --auth-mode oauth2
+        --party-hint quickstart-ci-1
+        --test-mode on
     - name: Install Playwright
       shell: bash
       working-directory: quickstart
