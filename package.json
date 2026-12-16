@@ -2,6 +2,7 @@
   "private": true,
   "packageManager": "pnpm@12.25.1",
   "scripts": {
+    "qs": "node quickstart/cli/src/main.ts",
     "typecheck": "pnpm --recursive --no-bail run typecheck",
     "check": "biome check .",
     "check:fix": "biome check --write .",

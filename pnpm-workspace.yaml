@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: 0BSD
 
 packages:
+  - quickstart/cli
   - quickstart/frontend
   - quickstart/integration-test
 
