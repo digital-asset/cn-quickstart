@@ -4,6 +4,7 @@
 import type React from 'react';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Page } from '../components/Page';
 import { useUserStore } from '../stores/userStore';
 
 const HomeView: React.FC = () => {
@@ -20,11 +21,7 @@ const HomeView: React.FC = () => {
     return null;
   }
 
-  return (
-    <main>
-      <h1>Home</h1>
-    </main>
-  );
+  return <Page title="Home" />;
 };
 
 export default HomeView;

@@ -195,25 +195,24 @@ public class LicenseApiImpl implements LicensesApi {
 
     private static License toLicenseApi(DamlRepository.LicenseWithRenewalRequests licenseContract) {
         var lp = licenseContract.license().payload;
-        var now = Instant.now();
         License licenseApi = new License();
         licenseApi.setContractId(licenseContract.license().contractId.getContractId);
         licenseApi.setProvider(lp.getProvider.getParty);
         licenseApi.setUser(lp.getUser.getParty);
-        licenseApi.setIsExpired(!lp.getExpiresAt.isAfter(now));
         var metaApi = new Metadata();
         var paramsApi = new LicenseParams();
         licenseApi.setParams(paramsApi.meta(metaApi.data(lp.getParams.getMeta.getValues)));
         licenseApi.setExpiresAt(toOffsetDateTime(lp.getExpiresAt));
         licenseApi.setLicenseNum(lp.getLicenseNum.intValue());
-        var renewalsApi = licenseContract.renewals().stream().map(renewalContract ->
-                toLicenseRenewalRequestAPI(renewalContract, now)
-        ).sorted(Comparator.comparing(LicenseRenewalRequest::getRequestedAt)).toList();
+        var renewalsApi = licenseContract.renewals().stream()
+                .map(LicenseApiImpl::toLicenseRenewalRequestAPI)
+                .sorted(Comparator.comparing(LicenseRenewalRequest::getRequestedAt))
+                .toList();
         licenseApi.setRenewalRequests(renewalsApi);
         return licenseApi;
     }
 
-    private static LicenseRenewalRequest toLicenseRenewalRequestAPI(DamlRepository.LicenseRenewalRequestWithAllocationCid renewalContract, Instant now) {
+    private static LicenseRenewalRequest toLicenseRenewalRequestAPI(DamlRepository.LicenseRenewalRequestWithAllocationCid renewalContract) {
         var rp = renewalContract.renewal().payload;
         var renewalApi = new LicenseRenewalRequest();
         renewalApi.setContractId(renewalContract.renewal().contractId.getContractId);
@@ -229,8 +228,6 @@ public class LicenseApiImpl implements LicensesApi {
         long micros = rp.getLicenseExtensionDuration.getMicroseconds;
         String approximateDays = (micros / 1_000_000 / 3600 / 24) + " days";
         renewalApi.setLicenseExtensionDuration(approximateDays);
-        renewalApi.setPrepareDeadlinePassed(!rp.getPrepareUntil.isAfter(now));
-        renewalApi.setSettleDeadlinePassed(!rp.getSettleBefore.isAfter(now));
         if (renewalContract.allocationCid().isPresent()) {
             renewalApi.setAllocationCid(renewalContract.allocationCid().get().getContractId);
         }

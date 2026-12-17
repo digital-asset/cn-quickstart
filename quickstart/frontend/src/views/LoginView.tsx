@@ -4,8 +4,12 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import api from '../api';
+import { Button, ButtonLink } from '../components/Button';
+import { Field } from '../components/Form';
+import { Page } from '../components/Page';
 import type { Client, FeatureFlags, LoginLink } from '../openapi';
 import { useToast } from '../stores/toastStore';
+import { retryUntilSuccess } from '../utils/retry';
 
 const LoginView: React.FC = () => {
   const [loginLinks, setLoginLinks] = useState<LoginLink[]>([]);
@@ -18,8 +22,10 @@ const LoginView: React.FC = () => {
         const client: Client = await api.getClient();
         const response = await client.listLinks();
         setLoginLinks(response.data);
+        return true;
       } catch (error) {
         toast.displayError('Error fetching login links');
+        return false;
       }
     };
     const fetchFeatureFlags = async () => {
@@ -27,72 +33,57 @@ const LoginView: React.FC = () => {
         const client: Client = await api.getClient();
         const response = await client.getFeatureFlags();
         setFeatureFlags(response.data);
-        if (response.data.authMode === 'oauth2') {
-          await fetchLoginLinks();
-        }
+        return response.data.authMode !== 'oauth2' || (await fetchLoginLinks());
       } catch (error) {
         toast.displayError('Error fetching feature flags');
+        return false;
       }
     };
-    void fetchFeatureFlags();
+    return retryUntilSuccess(fetchFeatureFlags);
   }, [toast]);
 
-  return featureFlags?.authMode === 'oauth2' ? (
-    <div className="container">
-      <h2>Login with OAuth 2.0</h2>
-      <table className="table table-striped">
-        <tbody>
+  const isOAuth2 = featureFlags?.authMode === 'oauth2';
+
+  return (
+    <Page title={isOAuth2 ? 'Login with OAuth 2.0' : 'Login'}>
+      {isOAuth2 ? (
+        <ul className="flex max-w-sm flex-col gap-2">
           {loginLinks.map((link) => (
-            <tr key={link.url}>
-              <td>
-                <a
-                  className="btn btn-link"
-                  href={link.url}
-                >
-                  {link.name}
-                </a>
-              </td>
-            </tr>
+            <li
+              key={link.url}
+              className="grid"
+            >
+              <ButtonLink href={link.url}>{link.name}</ButtonLink>
+            </li>
           ))}
-        </tbody>
-      </table>
-      <div>AppProvider user: app-provider, password: abc123</div>
-      <div>AppUser user: app-user, password: abc123</div>
-    </div>
-  ) : (
-    <div className="login-container">
-      <h1 className="login-title">Login</h1>
-      <form
-        name="f"
-        action="login/shared-secret"
-        method="POST"
-        className="login-form"
-      >
-        <div className="form-group">
-          <label
-            htmlFor="username"
-            className="form-label"
-          >
-            User:
-          </label>
-          <input
-            type="text"
-            id="username"
-            name="username"
-            className="form-input"
-          />
-          <button
+        </ul>
+      ) : (
+        <form
+          name="f"
+          action="login/shared-secret"
+          method="POST"
+          className="flex max-w-md items-end gap-3"
+        >
+          <div className="flex-1">
+            <Field
+              label="User:"
+              name="username"
+            />
+          </div>
+          <Button
             type="submit"
             name="submit"
-            className="form-button"
+            variant="primary"
           >
             Sign in
-          </button>
-        </div>
-      </form>
-      <div>AppProvider user: app-provider</div>
-      <div>AppUser user: app-user</div>
-    </div>
+          </Button>
+        </form>
+      )}
+      <div className="mt-6 text-sm text-muted-foreground">
+        <div>AppProvider user: app-provider{isOAuth2 && ', password: abc123'}</div>
+        <div>AppUser user: app-user{isOAuth2 && ', password: abc123'}</div>
+      </div>
+    </Page>
   );
 };
 

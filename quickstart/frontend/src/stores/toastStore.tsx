@@ -2,14 +2,12 @@
 // SPDX-License-Identifier: 0BSD
 
 import type React from 'react';
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import ToastNotification from '../components/ToastNotification';
 
 interface ToastContextType {
-  message: string;
-  show: boolean;
   displayError: (message: string) => void;
   displaySuccess: (message: string) => void;
-  hideError: () => void;
 }
 
 interface ToastProviderProps {
@@ -18,6 +16,7 @@ interface ToastProviderProps {
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
+/** Shows one notification at a time, and gives its children the callbacks that set it. */
 export const ToastProvider = ({ children }: ToastProviderProps) => {
   const [message, setMessage] = useState('');
   const [show, setShow] = useState(false);
@@ -60,9 +59,19 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
     [hideError],
   );
 
+  // The queries of the stores depend on this object. If it changed with the message, each toast
+  // would start them again.
+  const toast = useMemo(() => ({ displayError, displaySuccess }), [displayError, displaySuccess]);
+
   return (
-    <ToastContext.Provider value={{ message, show, displayError, displaySuccess, hideError }}>
+    <ToastContext.Provider value={toast}>
       {children}
+      {show && (
+        <ToastNotification
+          message={message}
+          onClose={hideError}
+        />
+      )}
     </ToastContext.Provider>
   );
 };

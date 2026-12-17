@@ -2,42 +2,34 @@
 // SPDX-License-Identifier: 0BSD
 
 import type React from 'react';
-import { useToast } from '../stores/toastStore';
+import { createPortal } from 'react-dom';
+import { CloseButton } from './CloseButton';
 
-const ToastNotification: React.FC = () => {
-  const { message, show, hideError } = useToast();
+const toastRoot = document.getElementById('toast-root')!;
 
+/** The notification at the top of the screen. An open `Modal` takes `#toast-root` into itself. */
+const ToastNotification: React.FC<{ message: string; onClose: () => void }> = ({
+  message,
+  onClose,
+}) => {
   const isError = message.startsWith('Error:');
-  const isSuccess = message.startsWith('Success:');
 
-  const bgClass = isError ? 'bg-danger' : isSuccess ? 'bg-success' : 'bg-info';
-  const textColor = 'text-white'; // Adjust as desired
-  const headerText = isError ? 'Error' : isSuccess ? 'Success' : 'Info';
-
-  return (
+  return createPortal(
     <div
-      className="position-fixed mt3 start-50 translate-middle-x"
-      style={{ zIndex: 2000, top: '3rem' }}
+      id="liveToast"
+      role="alert"
+      className={`fixed inset-x-4 top-12 mx-auto max-w-88 overflow-hidden rounded-xl text-sm text-inverse shadow-lg forced-colors:outline ${isError ? 'bg-danger' : 'bg-primary'}`}
     >
-      <div
-        id="liveToast"
-        className={`toast ${bgClass} ${textColor} ${show ? 'show' : ''}`}
-        role="alert"
-        aria-live="assertive"
-        aria-atomic="true"
-      >
-        <div className="toast-header">
-          <strong className="me-auto">{headerText}</strong>
-          <button
-            type="button"
-            className="btn-close"
-            onClick={hideError}
-            aria-label="Close"
-          />
-        </div>
-        <div className="toast-body">{message}</div>
+      <div className="flex items-center justify-between border-b border-inverse/20 px-4 py-2">
+        <strong>{isError ? 'Error' : 'Success'}</strong>
+        <CloseButton
+          tone="inverse"
+          onClick={onClose}
+        />
       </div>
-    </div>
+      <div className="px-4 py-3 wrap-break-word">{message}</div>
+    </div>,
+    toastRoot,
   );
 };
 
