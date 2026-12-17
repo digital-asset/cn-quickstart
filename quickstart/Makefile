@@ -152,13 +152,18 @@ else
 endif
 endef
 
-SETUP_COMMAND := ./gradlew configureProfiles --no-daemon --console=plain --quiet
+# qs is the Quickstart CLI. setup installs that package and its dependencies.
+QS := node cli/src/main.ts
+REPO_ROOT := $(abspath $(dir $(abspath $(lastword $(MAKEFILE_LIST))))/..)
+INSTALL_CLI := cd "$(REPO_ROOT)" && pnpm install --frozen-lockfile --filter @cn-quickstart/cli...
+SETUP_COMMAND := $(QS) setup
 
 # Build targets
 .PHONY: build
 ifeq ($(strip $(PARTY_HINT)),)
 build:
 	@echo "... setting up .env.local ..."
+	$(INSTALL_CLI)
 	$(SETUP_COMMAND)
 	@if ! grep -qE '^PARTY_HINT=.+' .env.local 2>/dev/null; then \
 	  echo "✗ ERROR: Setup did not produce a valid .env.local. Please try again."; exit 1; \
@@ -364,7 +369,7 @@ done | tee -a "logs/compose.log" 2>&1
 # Development environment
 .PHONY: setup
 setup: ## Configure the local development environment
-	@echo "Starting local environment setup tool..."
+	$(INSTALL_CLI)
 	$(SETUP_COMMAND)
 
 .PHONY: integration-test
@@ -449,13 +454,6 @@ help: ## Show this help message
 
 ## Conditional targets for CI/CD, only available if CI == true
 ifeq ($(CI),true)
-
-# Populate .env.local for CI/CD purposes
-.PHONY: ci-create-env-local
-ci-create-env-local:
-	echo "AUTH_MODE=oauth2" > .env.local
-	echo "PARTY_HINT=quickstart-ci-1" >> .env.local
-	echo "TEST_MODE=on" >> .env.local
 
 # Install playwright dependencies in CI/CD
 .PHONY: ci-install-playwright

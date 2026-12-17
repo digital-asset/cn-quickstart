@@ -49,6 +49,7 @@ jobs:
       frontend: ${{ steps.resolve.outputs.frontend }}
       biome: ${{ steps.resolve.outputs.biome }}
       typecheck: ${{ steps.resolve.outputs.typecheck }}
+      cli: ${{ steps.resolve.outputs.cli }}
       nix-pnpm: ${{ steps.resolve.outputs.nix-pnpm }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,12 +90,26 @@ jobs:
             biome:
               - *frontend
               - 'quickstart/integration-test/**'
+              - 'quickstart/cli/**'
               - 'biome.json'
               - '.github/actions/check/**'
             typecheck:
               - *frontend
               - 'quickstart/integration-test/**'
+              - 'quickstart/cli/**'
               - '.github/actions/typecheck/**'
+            cli:
+              - 'quickstart/cli/**'
+              - 'quickstart/Makefile'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'tsconfig.base.json'
+              - 'biome.json'
+              - '.github/actions/setup/pnpm/**'
+              - '.github/actions/cli-test/**'
+              - '.github/workflows/ci.yml'
             nix-pnpm:
               - 'package.json'
               - 'nix/pnpm.nix'
@@ -108,6 +123,7 @@ jobs:
           FRONTEND: ${{ steps.filter.outputs.frontend }}
           BIOME: ${{ steps.filter.outputs.biome }}
           TYPECHECK: ${{ steps.filter.outputs.typecheck }}
+          CLI: ${{ steps.filter.outputs.cli }}
           NIX_PNPM: ${{ steps.filter.outputs.nix-pnpm }}
         run: |
           if [ "${EVENT_NAME}" != "pull_request" ]; then
@@ -117,6 +133,7 @@ jobs:
               echo "frontend=true"
               echo "biome=true"
               echo "typecheck=true"
+              echo "cli=true"
               echo "nix-pnpm=true"
             } >> "${GITHUB_OUTPUT}"
           else
@@ -126,6 +143,7 @@ jobs:
               echo "frontend=${FRONTEND}"
               echo "biome=${BIOME}"
               echo "typecheck=${TYPECHECK}"
+              echo "cli=${CLI}"
               echo "nix-pnpm=${NIX_PNPM}"
             } >> "${GITHUB_OUTPUT}"
           fi
@@ -170,6 +188,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/check
 
+  cli-test:
+    name: CLI tests
+    needs: [changes]
+    if: needs.changes.outputs.cli == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/cli-test
+
   typecheck:
     name: Typecheck
     needs: [changes]
@@ -211,7 +239,7 @@ jobs:
 
   ci-ok:
     name: All checks
-    needs: [changes, daml, docs, frontend-build, biome, typecheck, nix-pnpm, integration-test]
+    needs: [changes, daml, docs, frontend-build, biome, typecheck, cli-test, nix-pnpm, integration-test]
     if: always()
     runs-on: ubuntu-latest
     steps:
