@@ -1,0 +1,17 @@
+# Copyright (c) 2026, Digital Asset (Switzerland) GmbH and/or its affiliates. All rights reserved.
+# SPDX-License-Identifier: 0BSD
+
+name: Workspace build and unit tests
+description: >-
+  Builds packages and runs unit tests across the pnpm workspace.
+
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup/pnpm
+    - name: Build workspace packages
+      shell: bash
+      run: pnpm run build
+    - name: Run workspace unit tests
+      shell: bash
+      run: pnpm run test:unit
