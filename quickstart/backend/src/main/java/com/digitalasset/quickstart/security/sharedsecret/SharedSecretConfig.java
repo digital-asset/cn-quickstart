@@ -115,8 +115,8 @@ public class SharedSecretConfig {
 
                     return new AuthenticatedUserProvider.DefaultAuthenticatedUser(
                             userName,
-                            tenant.getTenantId(),
                             tenant.getPartyId(),
+                            tenant.getTenantId(),
                             roles,
                             admin
                     );
