@@ -14,13 +14,13 @@
     "@modyfi/vite-plugin-yaml": "^1.1.1",
     "axios": "^1.20.0",
     "openapi-client-axios": "^7.9.0",
-    "react": "^18.3.1",
+    "react": "^19.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@types/react": "^18.3.28",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
     "typescript": "^6.0.3",
