@@ -6,19 +6,19 @@ This frontend enables interaction with the backend components of the Canton Netw
 
 1. In the parent directory, run.
 
-    ```sh
-    make start-vite-dev
-    ```
-   
-    This is the equivalent of `make start`, but with a vite live reload server.
-    
-    2. In this directory, start the frontend development server, which will reverse proxy requests to the backend.
-    
-    ```sh
-    pnpm run dev
-    ```
+   ```sh
+   make start-vite-dev
+   ```
 
-    The development server will proxy requests to the backend, which is configured through docker-compose.
+   This is the equivalent of `make start`, but with a vite live reload server.
+
+2. In this directory, start the frontend development server, which will reverse proxy requests to the backend.
+
+   ```sh
+   pnpm run dev
+   ```
+
+   The development server will proxy requests to the backend, which is configured through docker-compose.
 
 ## Built with React, TypeScript, and Vite
 

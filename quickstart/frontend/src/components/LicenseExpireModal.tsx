@@ -1,58 +1,40 @@
 import { useState } from 'react';
 import type { License } from '../openapi';
+import { Input, Label } from './Form';
 import Modal from './Modal.tsx';
 
 type Props = {
-  show: boolean;
-  license: License | null;
+  license: License;
   onClose: () => void;
-  onArchive: (description: string) => Promise<void> | void;
+  onArchive: (description: string) => void;
 };
 
-export default function LicenseArchiveModal({ show, license, onClose, onArchive }: Props) {
+export default function LicenseArchiveModal({ license, onClose, onArchive }: Props) {
   const [expireDescription, setExpireDescription] = useState('');
+  const [isArchiving, setIsArchiving] = useState(false);
 
   return (
     <Modal
-      show={show}
-      title={<div>Archive License</div>}
-      onClose={() => {
-        setExpireDescription('');
-        onClose();
+      title="Archive License"
+      onClose={onClose}
+      onConfirm={() => {
+        setIsArchiving(true);
+        onArchive(expireDescription);
       }}
-      onConfirm={async () => {
-        if (!expireDescription.trim()) return;
-        await onArchive(expireDescription);
-        setExpireDescription('');
-        onClose();
-      }}
-      backdrop="static"
-      size="lg"
-      zIndexBase={1500}
-      dialogClassName="xauto-width-modal"
-      contentClassName="auto-width-content"
-      confirmButtonClassName="btn-danger btn-expire-license"
+      confirmVariant="danger"
       confirmButtonLabel="Archive"
+      confirmButtonDisabled={isArchiving || !expireDescription.trim()}
     >
-      <div className="mb-4">
+      <div className="flex flex-col gap-4">
         <div>
-          <strong>License Contract ID:</strong> {license?.contractId.substring(0, 24)}...
+          <strong>License Contract ID:</strong> {license.contractId.substring(0, 24)}...
         </div>
-        <br />
-        <div className="d-flex align-items-center mb-2 flex-nowrap">
-          <label
-            htmlFor="expire-description"
-            className="me-2 mb-0 flex-shrink-0"
-          >
-            Description:
-          </label>
-          <input
+        <div className="grid grid-cols-[auto_1fr] items-center gap-2">
+          <Label htmlFor="expire-description">Description:</Label>
+          <Input
             id="expire-description"
-            className="form-control input-expire-description flex-grow-1"
-            placeholder=""
             value={expireDescription}
             onChange={(e) => setExpireDescription(e.target.value)}
-            style={{ minWidth: 0 }}
           />
         </div>
       </div>
