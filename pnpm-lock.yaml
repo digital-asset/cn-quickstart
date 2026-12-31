@@ -18,11 +18,11 @@ importers:
         specifier: ^1.1.1
         version: 1.1.1(rollup@4.60.1)(vite@6.4.5(@types/node@26.6.12))
       axios:
-        specifier: ^1.22.0
-        version: 1.22.0(debug@4.4.3)
+        specifier: ^1.23.0
+        version: 1.23.0(debug@4.4.3)
       openapi-client-axios:
         specifier: ^7.9.0
-        version: 7.9.0(axios@1.22.0(debug@4.4.3))(js-yaml@4.1.0)
+        version: 7.9.0(axios@1.23.0(debug@4.4.3))(js-yaml@4.1.0)
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -587,8 +587,8 @@ packages:
   asynckit@0.4.0:
     resolution: {integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==}
 
-  axios@1.22.0:
-    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
+  axios@1.23.0:
+    resolution: {integrity: sha512-S/cGPf+AbgUwF3JU0/oGMEcYCKIcO7srHhHN+Y72g1cP/3pk/S0a7jF8plEXjc+d4QxmTshmK3m7tvSYnEYuCQ==}
 
   baseline-browser-mapping@2.11.20:
     resolution: {integrity: sha512-H0ulySigv6icDJ1F7SjtdCD6PrhTpdYCmP0CactWy1+ekh0AFd0o1Wn5T8b+hnTmdBx19u9yhL6wvCylXMY7zw==}
@@ -1344,7 +1344,7 @@ snapshots:
 
   asynckit@0.4.0: {}
 
-  axios@1.22.0(debug@4.4.3):
+  axios@1.23.0(debug@4.4.3):
     dependencies:
       follow-redirects: 1.16.2(debug@4.4.3)
       form-data: 4.0.6
@@ -1540,9 +1540,9 @@ snapshots:
 
   node-releases@2.0.54: {}
 
-  openapi-client-axios@7.9.0(axios@1.22.0(debug@4.4.3))(js-yaml@4.1.0):
+  openapi-client-axios@7.9.0(axios@1.23.0(debug@4.4.3))(js-yaml@4.1.0):
     dependencies:
-      axios: 1.22.0(debug@4.4.3)
+      axios: 1.23.0(debug@4.4.3)
       bath-es5: 3.0.3
       dereference-json-schema: 0.2.2
       js-yaml: 4.1.0
