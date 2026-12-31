@@ -1,7 +1,7 @@
 # Vagrantfile for local development environment
 
-This Vagrantfile sets up a local development environment for by creating a
-virtual machine with Nix, direnv and a few other tools pre-installed.
+The Vagrantfile creates a local development VM with Nix, direnv, and Docker
+Compose preinstalled.
 
 ## Requirements
 
@@ -16,10 +16,21 @@ vagrant up
 
 ## Use
 
+Connect to the VM from the repository root on the host.
+
 ```shell
 vagrant ssh
-cd cn-quickstart
 ```
+
+Inside the VM, open the Quickstart directory.
+
+```shell
+cd ~/cn-quickstart/quickstart
+```
+
+Continue with [Quickstart](README.md#quickstart) to run the demo application, or
+choose [LocalNet only](README.md#localnet-only) to start the network. Run the
+`make` commands from the Quickstart directory.
 
 ## Stop
 

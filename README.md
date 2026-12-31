@@ -40,6 +40,8 @@ This project is rapidly enhanced, so please check back often for updates.
 
 See the [Quickstart Installation Guide](https://docs.canton.network/appdev/quickstart/index) for installation and setup directions.
 
+For a preconfigured virtual machine with VirtualBox, see the [Vagrant setup guide](README.vagrant.md).
+
 ## Quickstart
 
 To start the application:
